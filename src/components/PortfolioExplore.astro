@@ -1,0 +1,24 @@
+---
+import { CodeXml, FolderOpen, Github } from 'lucide-astro';
+import Localized from './Localized.astro';
+import { portfolioPaths } from '../data/navigation';
+import { translations as t } from '../data/i18n';
+
+const destinations = [
+  { section: 'projects', Icon: FolderOpen },
+  { section: 'stack', Icon: CodeXml },
+  { section: 'github', Icon: Github },
+] as const;
+---
+<section class="home-explore" aria-labelledby="explore-title">
+  <h2 class="content-title" id="explore-title"><Localized text={{ id: t.id.home.explore, en: t.en.home.explore }} /></h2>
+  <div class="content-grid">
+    {destinations.map(({ section, Icon }) => (
+      <a class="content-card content-card-link" href={portfolioPaths[section]}>
+        <span class="section-icon"><Icon size={21} aria-hidden="true" /></span>
+        <h3><Localized text={{ id: t.id.nav[section], en: t.en.nav[section] }} /></h3>
+        <p><Localized text={{ id: t.id.home[section], en: t.en.home[section] }} /></p>
+      </a>
+    ))}
+  </div>
+</section>

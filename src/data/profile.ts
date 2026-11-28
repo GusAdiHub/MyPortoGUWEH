@@ -20,18 +20,29 @@ export const profile: Profile = {
       'Focused on writing clean, performant code and solving technical problems through pragmatic software design.',
     ],
   },
-  currentlyExploring: {
-    id: [
-      'arsitektur web modern & astro',
-      'pengembangan backend & rest api',
-      'machine learning terapan & data processing',
-    ],
-    en: [
-      'modern web architecture & astro',
-      'backend engineering & rest apis',
-      'applied machine learning & data processing',
-    ],
-  },
+  currentlyExploring: [
+    {
+      title: { id: 'Arsitektur web & Astro', en: 'Web architecture & Astro' },
+      description: {
+        id: 'Menyusun halaman dari komponen dan memakai JavaScript saat interaksi membutuhkannya.',
+        en: 'Structuring pages with components and using JavaScript where interactions need it.',
+      },
+    },
+    {
+      title: { id: 'Backend & REST API', en: 'Backend & REST APIs' },
+      description: {
+        id: 'Mempelajari cara menyusun endpoint dan menghubungkan data dengan antarmuka aplikasi.',
+        en: 'Learning how to structure endpoints and connect application data to interfaces.',
+      },
+    },
+    {
+      title: { id: 'Machine learning & pemrosesan data', en: 'Machine learning & data processing' },
+      description: {
+        id: 'Mempelajari bagaimana data disiapkan sebelum dipakai untuk analisis dan pengembangan sistem.',
+        en: 'Exploring how data is prepared for analysis and system development.',
+      },
+    },
+  ],
   githubUsername: 'GusAdiHub',
   email: 'gusplet123@gmail.com',
   linkedinUrl: null, // belum dikonfirmasi
@@ -75,6 +86,11 @@ export const projects: Project[] = [
       en: 'Lead developer — text processing pipeline design and testing interface.',
     },
     techStack: ['Python', 'Text Mining', 'Algorithms', 'Web'],
+    workflow: [
+      { id: 'Tokenisasi', en: 'Tokenization' },
+      { id: 'Filtering & stemming', en: 'Filtering & stemming' },
+      { id: 'Skor kemiripan', en: 'Similarity score' },
+    ],
     repoUrl: null, // TODO: konfirmasi URL repo dari pemilik
     demoUrl: null,
   },
@@ -101,6 +117,11 @@ export const projects: Project[] = [
       en: 'Developer — transaction data flow design and UI implementation.',
     },
     techStack: ['Mobile / Web', 'Database', 'TypeScript'],
+    workflow: [
+      { id: 'Catat transaksi', en: 'Record a transaction' },
+      { id: 'Kelompokkan pengeluaran', en: 'Categorize spending' },
+      { id: 'Lihat ringkasan saldo', en: 'Review balance' },
+    ],
     repoUrl: null, // TODO: konfirmasi URL repo dari pemilik
     demoUrl: null,
   },

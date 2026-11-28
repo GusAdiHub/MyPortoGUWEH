@@ -1,5 +1,6 @@
 ---
 import Hero from '../components/Hero.astro';
+import PortfolioExplore from '../components/PortfolioExplore.astro';
 import { portfolioPaths } from '../data/navigation';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -16,4 +17,5 @@ const { hero, ...legacySections } = portfolioPaths;
     window.addEventListener('hashchange', followLegacyLink);
   </script>
   <Hero />
+  <PortfolioExplore />
 </BaseLayout>

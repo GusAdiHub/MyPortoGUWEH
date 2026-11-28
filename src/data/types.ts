@@ -15,9 +15,9 @@ export interface Profile {
     en: string[];
   };
   currentlyExploring: {
-    id: string[];
-    en: string[];
-  };
+    title: Record<Locale, string>;
+    description: Record<Locale, string>;
+  }[];
   githubUsername: string;
   email: string;
   linkedinUrl: string | null;
@@ -56,6 +56,7 @@ export interface Project {
     en: string;
   };
   techStack: string[];
+  workflow?: Record<Locale, string>[];
   repoUrl: string | null; // null if private/wip
   demoUrl: string | null; // null if not live
   image?: string;

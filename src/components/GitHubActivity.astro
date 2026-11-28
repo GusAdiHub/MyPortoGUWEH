@@ -1,5 +1,5 @@
 ---
-import { Github } from 'lucide-astro';
+import { BookOpen, Github } from 'lucide-astro';
 import Localized from './Localized.astro';
 import { githubUrl, githubUsername } from '../data/profile';
 import { translations as t } from '../data/i18n';
@@ -40,6 +40,29 @@ const stats = ['repos', 'followers'] as const;
       </div>
     </div>
   </div>
+  <section class="content-block" aria-labelledby="recent-repos-title">
+    <div class="section-heading">
+      <h2 class="content-title" id="recent-repos-title"><Localized text={{ id: t.id.github.recent, en: t.en.github.recent }} /></h2>
+      <a class="button" href={`${githubUrl}?tab=repositories`}><Localized text={{ id: t.id.github.browse, en: t.en.github.browse }} /></a>
+    </div>
+    <p class="section-intro" data-repos-status role="status"><Localized text={{ id: t.id.github.reposUnavailable, en: t.en.github.reposUnavailable }} /></p>
+    <template data-repos-loading><Localized text={{ id: t.id.github.reposLoading, en: t.en.github.reposLoading }} /></template>
+    <template data-repos-empty><Localized text={{ id: t.id.github.reposEmpty, en: t.en.github.reposEmpty }} /></template>
+    <ul class="content-grid content-grid-two" data-repos-list hidden></ul>
+    <template data-repo-card>
+      <li>
+        <a class="content-card content-card-link repo-card">
+          <span class="section-icon"><BookOpen size={20} aria-hidden="true" /></span>
+          <h3></h3>
+          <p hidden></p>
+          <div class="repo-meta">
+            <span hidden></span>
+            <time hidden></time>
+          </div>
+        </a>
+      </li>
+    </template>
+  </section>
 </section>
 
 <script>
@@ -80,6 +103,23 @@ const stats = ['repos', 'followers'] as const;
     return { contributions: days };
   }
 
+  function parseRepos(raw: unknown) {
+    if (!Array.isArray(raw)) return;
+    const repos = raw.slice(0, 4).map((value: unknown) => {
+      const repo = object(value);
+      if (!repo || typeof repo.name !== 'string' || !/^[a-z\d_.-]+$/i.test(repo.name) || /^\.{1,2}$/.test(repo.name)) return;
+      const date = typeof repo.pushed_at === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(repo.pushed_at)
+        && !Number.isNaN(Date.parse(repo.pushed_at)) ? repo.pushed_at : null;
+      return {
+        name: repo.name,
+        description: typeof repo.description === 'string' ? repo.description : null,
+        language: typeof repo.language === 'string' ? repo.language : null,
+        pushed_at: date,
+      };
+    });
+    if (repos.every((repo) => repo !== undefined)) return repos;
+  }
+
   async function getData<T>(url: string, key: string, parse: (raw: unknown) => T | undefined) {
     const cacheKey = `portfolio_github_v1_${user}_${key}`;
     let stale: T | undefined;
@@ -107,8 +147,57 @@ const stats = ['repos', 'followers'] as const;
     }
   }
 
+  async function loadRepositories() {
+    if (!section || !user) return;
+    const status = section.querySelector<HTMLElement>('[data-repos-status]');
+    const loading = section.querySelector<HTMLTemplateElement>('[data-repos-loading]');
+    const empty = section.querySelector<HTMLTemplateElement>('[data-repos-empty]');
+    const card = section.querySelector<HTMLTemplateElement>('[data-repo-card]');
+    const list = section.querySelector<HTMLElement>('[data-repos-list]');
+    if (!status || !loading || !empty || !card || !list) return;
+
+    const fallback = [...status.childNodes];
+    status.replaceChildren(loading.content.cloneNode(true));
+    const repos = await getData(
+      `https://api.github.com/users/${user}/repos?sort=pushed&per_page=4`, 'repos', parseRepos,
+    );
+    if (!repos) {
+      status.replaceChildren(...fallback);
+      return;
+    }
+    if (!repos.length) {
+      status.replaceChildren(empty.content.cloneNode(true));
+      return;
+    }
+
+    for (const repo of repos) {
+      const item = card.content.cloneNode(true) as DocumentFragment;
+      const link = item.querySelector('a');
+      const heading = item.querySelector('h3');
+      const description = item.querySelector('p');
+      const language = item.querySelector<HTMLElement>('.repo-meta span');
+      const date = item.querySelector('time');
+      if (!link || !heading || !description || !language || !date) continue;
+      link.href = `https://github.com/${user}/${encodeURIComponent(repo.name)}`;
+      heading.textContent = repo.name;
+      description.textContent = repo.description;
+      description.hidden = !repo.description;
+      language.textContent = repo.language;
+      language.hidden = !repo.language;
+      if (repo.pushed_at) {
+        date.dateTime = repo.pushed_at;
+        date.textContent = repo.pushed_at.slice(0, 10);
+        date.hidden = false;
+      }
+      list.append(item);
+    }
+    list.hidden = false;
+    status.hidden = true;
+  }
+
   async function loadActivity() {
     if (!section || !user) return;
+    void loadRepositories();
     const status = section.querySelector<HTMLElement>('[data-github-status]');
     const loading = section.querySelector<HTMLTemplateElement>('[data-github-loading]');
     const fallback = status && [...status.childNodes];

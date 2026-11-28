@@ -1,9 +1,10 @@
 ---
-import { GraduationCap } from 'lucide-astro';
+import { GraduationCap, Layers3, Server, Workflow } from 'lucide-astro';
 import Localized from './Localized.astro';
 import { experiences, profile } from '../data/profile';
 import { translations as t } from '../data/i18n';
 
+const focusIcons = [Layers3, Server, Workflow];
 const labels = { EDUCATION: 'education', EXPERIENCE: 'experience', ORGANIZATION: 'organization' } as const;
 ---
 <section id="about" class="section" aria-labelledby="about-title" tabindex="-1">
@@ -28,4 +29,21 @@ const labels = { EDUCATION: 'education', EXPERIENCE: 'experience', ORGANIZATION:
       </ul>
     )}
   </div>
+  {profile.currentlyExploring.length > 0 && (
+    <section class="content-block" aria-labelledby="focus-title">
+      <h2 class="content-title" id="focus-title"><Localized text={{ id: t.id.about.focus, en: t.en.about.focus }} /></h2>
+      <div class="content-grid">
+        {profile.currentlyExploring.map(({ title, description }, index) => {
+          const Icon = focusIcons[index] ?? Layers3;
+          return (
+            <article class="content-card">
+              <span class="section-icon"><Icon size={21} aria-hidden="true" /></span>
+              <h3><Localized text={title} /></h3>
+              <p><Localized text={description} /></p>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  )}
 </section>

@@ -10,9 +10,10 @@ const detailKeys = ['problem', 'solution', 'role'] as const;
 
 <section id="projects" class="section" aria-labelledby="projects-title" tabindex="-1">
   <h1 class="section-title" id="projects-title"><Localized text={{ id: t.id.projects.title, en: t.en.projects.title }} /></h1>
+  <p class="section-intro"><Localized text={{ id: t.id.projects.intro, en: t.en.projects.intro }} /></p>
   <div class="project-grid">
     {orderedProjects.map((project) => (
-      <article class="project-card">
+      <article class="project-card" id={project.slug}>
         {project.image ? (
           <img class="project-image" src={project.image} alt={project.title} loading="lazy" />
         ) : (
@@ -36,9 +37,17 @@ const detailKeys = ['problem', 'solution', 'role'] as const;
           <ul class="chips">
             {project.techStack.map((technology) => <li>{technology}</li>)}
           </ul>
+          {!!project.workflow?.length && (
+            <div class="project-workflow">
+              <h3><Localized text={{ id: t.id.projects.workflow, en: t.en.projects.workflow }} /></h3>
+              <ol>
+                {project.workflow.map((step) => <li><Localized text={step} /></li>)}
+              </ol>
+            </div>
+          )}
           <p class="project-status"><Localized text={{ id: t.id.projects.status[project.status], en: t.en.projects.status[project.status] }} /></p>
           {detailKeys.some((key) => project[key]) && (
-            <details class="case-study">
+            <details class="case-study" open>
               <summary><Localized text={{ id: t.id.projects.details, en: t.en.projects.details }} /><ChevronDown size={17} aria-hidden="true" /></summary>
               <dl>
                 {detailKeys.map((key) => {

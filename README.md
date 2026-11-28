@@ -34,7 +34,8 @@ All portfolio content and translations are separated from UI components inside `
   - `profile`: Name, role, headline, bio, `githubUsername` (`GusAdiHub`), `email` (`gusplet123@gmail.com`), `linkedinUrl`, and `cvUrl`.
   - **Adding CV PDF**: Place your PDF inside `public/` (e.g. `public/cv_gus_adi.pdf`) and set `cvUrl.id` / `cvUrl.en` to `'/cv_gus_adi.pdf'`. The download buttons appear in Hero and Contact for each configured language.
   - **Adding LinkedIn**: Set `linkedinUrl` to your verified public profile URL.
-  - `projects`: Update `repoUrl`, `demoUrl`, `image` (place screenshots in `public/projects/`), or add new verified projects.
+  - `projects`: Update `workflow`, `repoUrl`, `demoUrl`, and `image` (place screenshots in `public/projects/`), or add new verified projects.
+  - `profile.currentlyExploring`: Update the bilingual learning focus cards on the About page.
   - `techCategories`: Update technology items and their `core` / `exploring` levels.
   - `experiences`: Add verified education, work, or organization timeline items.
 - **`src/data/i18n.ts`**:
@@ -46,6 +47,7 @@ All portfolio content and translations are separated from UI components inside `
 
 - Browser requests start as the GitHub section approaches the viewport. The static build completes independently of both APIs.
 - The [GitHub REST user endpoint](https://docs.github.com/en/rest/users/users#get-a-user) supplies `public_repos` and `followers`. The [unauthenticated limit](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api#primary-rate-limit-for-unauthenticated-users) is 60 requests per hour per originating IP.
+- The [GitHub public repositories endpoint](https://docs.github.com/en/rest/repos/repos#list-repositories-for-a-user) supplies up to four repositories ordered by latest push. Cards use `name`, `description`, `language`, and `pushed_at`. The repository list loads independently of profile statistics and the contribution calendar.
 - The [contributions API](https://github.com/grubersjoe/github-contributions-api) supplies `contributions[]{ date, count, level }` for `y=last`. The calendar uses the activity visible on the user's GitHub profile and sums the returned daily counts.
 - Successful results are validated and cached in browser storage per username for 1 hour, with an 8-second timeout per request. If a request fails, the last valid result is reused if available. The UI displays an empty or unavailable state when appropriate and always links to the public GitHub profile.
 - `PUBLIC_GITHUB_USERNAME` optionally overrides the public username across the site. The integration uses public endpoints and requires no token.

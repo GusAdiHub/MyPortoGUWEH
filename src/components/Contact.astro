@@ -1,10 +1,16 @@
 ---
-import { Download, Github, Linkedin, Mail } from 'lucide-astro';
+import { BriefcaseBusiness, Download, Github, Linkedin, Mail, MessagesSquare, UsersRound } from 'lucide-astro';
 import Localized from './Localized.astro';
 import { profile, githubUrl } from '../data/profile';
 import { translations as t } from '../data/i18n';
 
-const cvLinks = (['id', 'en'] as const).filter((locale) => profile.cvUrl[locale]);
+const locales = ['id', 'en'] as const;
+const cvLinks = locales.filter((locale) => profile.cvUrl[locale]);
+const topics = [
+  { key: 'internship', Icon: BriefcaseBusiness },
+  { key: 'collaboration', Icon: UsersRound },
+  { key: 'technical', Icon: MessagesSquare },
+] as const;
 ---
 <section id="contact" class="section" aria-labelledby="contact-title" tabindex="-1">
   <div class="contact-panel">
@@ -21,4 +27,19 @@ const cvLinks = (['id', 'en'] as const).filter((locale) => profile.cvUrl[locale]
       ))}
     </div>
   </div>
+  <section class="content-block" aria-labelledby="contact-topics">
+    <h2 class="content-title" id="contact-topics"><Localized text={{ id: t.id.contact.topicsTitle, en: t.en.contact.topicsTitle }} /></h2>
+    <div class="content-grid">
+      {topics.map(({ key, Icon }) => (
+        <article class="content-card">
+          <span class="section-icon"><Icon size={21} aria-hidden="true" /></span>
+          <h3><Localized text={{ id: t.id.contact.topics[key].title, en: t.en.contact.topics[key].title }} /></h3>
+          <p><Localized text={{ id: t.id.contact.topics[key].intro, en: t.en.contact.topics[key].intro }} /></p>
+          {locales.map((locale) => (
+            <a class="content-link" data-locale={locale} lang={locale} aria-label={`${t[locale].contact.write} · ${t[locale].contact.topics[key].title}`} href={`mailto:${profile.email}?subject=${encodeURIComponent(t[locale].contact.topics[key].title)}`}>{t[locale].contact.write}</a>
+          ))}
+        </article>
+      ))}
+    </div>
+  </section>
 </section>

@@ -26,11 +26,11 @@ Token komponen dan breakpoint dikelola di `src/styles/global.css`.
 ## Konten dan layout
 
 - Konten dipusatkan dengan lebar maksimum yang konsisten. Setiap halaman menampilkan judul di atas isi utama.
-- Hero menampilkan nama, peran, pengantar singkat, dan tombol menuju proyek atau kontak. Panel `profile.ts` meringkas fokus dan menyediakan tautan GitHub.
-- Studi kasus ditampilkan dalam dua kolom, dengan ruang lebih untuk proyek utama pada desktop lebar. Pada layar sempit, kartu disusun dalam satu kolom. Detail dapat dibuka dengan elemen HTML `details`.
+- Hero menampilkan nama, peran, pengantar singkat, dan tombol menuju proyek atau kontak. Panel `profile.ts` meringkas fokus dan menyediakan tautan GitHub. Kartu eksplorasi di bawah hero mengarah ke proyek, keahlian, dan GitHub.
+- Studi kasus ditampilkan dalam dua kolom, dengan ruang lebih untuk proyek utama pada desktop lebar. Pada layar sempit, kartu disusun dalam satu kolom. Alur utama dan rincian studi kasus terlihat sejak halaman dibuka. Pembaca dapat melipat rincian dengan elemen HTML `details`.
 - Kartu menggunakan screenshot asli jika aset tersedia. Ilustrasi CSS mendampingi proyek yang belum memiliki screenshot.
-- Profil dan pendidikan berada dalam satu bagian. Keahlian dikelompokkan menurut kategori. Chip bergaris putus-putus disertai legenda untuk teknologi yang sedang dipelajari.
-- GitHub menampilkan statistik dan kalender jika data tersedia. Tautan profil tetap terlihat saat pemuatan dan kegagalan. Kontak memakai tautan email serta profil yang tersedia.
+- Profil memuat pendidikan dan kartu fokus belajar. Keahlian dikelompokkan menurut kategori dan memuat contoh penerapan yang terhubung ke studi kasus. Chip bergaris putus-putus disertai legenda untuk teknologi yang sedang dipelajari.
+- GitHub menampilkan statistik, kalender, dan repositori publik yang baru diperbarui jika data tersedia. Tautan profil tetap terlihat saat pemuatan dan kegagalan. Kontak punya topik percakapan dengan subjek email yang terisi sesuai bahasa.
 
 ## Visual galaksi dan gerak
 

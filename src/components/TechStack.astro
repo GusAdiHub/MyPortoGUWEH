@@ -1,6 +1,8 @@
 ---
+import { FolderCode } from 'lucide-astro';
 import Localized from './Localized.astro';
-import { techCategories } from '../data/profile';
+import { portfolioPaths } from '../data/navigation';
+import { projects, techCategories } from '../data/profile';
 import { translations as t } from '../data/i18n';
 
 const exploring = { id: t.id.stack.exploring, en: t.en.stack.exploring };
@@ -24,4 +26,20 @@ const exploring = { id: t.id.stack.exploring, en: t.en.stack.exploring };
     </div>
     <p class="stack-legend"><span aria-hidden="true"></span><Localized text={exploring} /></p>
   </div>
+  {projects.length > 0 && (
+    <section class="content-block" aria-labelledby="applied-title">
+      <h2 class="content-title" id="applied-title"><Localized text={{ id: t.id.stack.applied, en: t.en.stack.applied }} /></h2>
+      <div class="content-grid content-grid-two">
+        {projects.map(({ title, category, slug, techStack }) => (
+          <article class="content-card">
+            <span class="section-icon"><FolderCode size={21} aria-hidden="true" /></span>
+            <h3 id={`tech-project-${slug}`}>{title}</h3>
+            <p><Localized text={category} /></p>
+            <ul class="chips">{techStack.map((technology) => <li>{technology}</li>)}</ul>
+            <a class="content-link" id={`tech-project-link-${slug}`} aria-labelledby={`tech-project-link-${slug} tech-project-${slug}`} href={`${portfolioPaths.projects}#${slug}`}><Localized text={{ id: t.id.projects.details, en: t.en.projects.details }} /></a>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
 </section>
