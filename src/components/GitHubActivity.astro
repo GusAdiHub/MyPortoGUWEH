@@ -1,934 +1,170 @@
 ---
-import { profile } from '../data/profile';
-import { translations } from '../data/i18n';
+import { Github } from 'lucide-astro';
+import Localized from './Localized.astro';
+import { githubUrl, githubUsername } from '../data/profile';
+import { translations as t } from '../data/i18n';
 
-const primaryUsername = (import.meta.env.PUBLIC_GITHUB_USERNAME || profile.githubUsername).trim();
-const serverGithubToken = import.meta.env.GITHUB_TOKEN;
-
-interface InitialStats {
-  login: string;
-  displayName: string;
-  public_repos: number;
-  followers: number;
-  public_gists: number;
-  loaded: boolean;
-}
-
-interface InitialRepo {
-  name: string;
-  html_url: string;
-  description: string | null;
-  language: string | null;
-  stargazers_count: number;
-  forks_count: number;
-  pushed_at: string | null;
-}
-
-let initialStats: InitialStats = {
-  login: primaryUsername,
-  displayName: 'GusAdi',
-  public_repos: 0,
-  followers: 0,
-  public_gists: 0,
-  loaded: false,
-};
-
-let initialRepos: InitialRepo[] = [];
-
-async function tryFetchGithubUser(user: string, headers: Record<string, string>, signal: AbortSignal) {
-  const res = await fetch(`https://api.github.com/users/${user}`, { headers, signal });
-  if (!res.ok) return null;
-  return res.json();
-}
-
-// Build/Dev-time server prefetch (uses optional GITHUB_TOKEN from .env if set, or public API)
-try {
-  const headers: Record<string, string> = {
-    Accept: 'application/vnd.github+json',
-    'User-Agent': 'gusadi-portfolio-astro',
-  };
-  if (serverGithubToken) {
-    headers.Authorization = `Bearer ${serverGithubToken}`;
-  }
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 4500);
-
-  const userData = await tryFetchGithubUser(primaryUsername, headers, controller.signal);
-
-  if (userData) {
-    initialStats = {
-      login: String(userData.login || primaryUsername),
-      displayName: String(userData.name || 'GusAdi'),
-      public_repos: typeof userData.public_repos === 'number' ? userData.public_repos : 0,
-      followers: typeof userData.followers === 'number' ? userData.followers : 0,
-      public_gists: typeof userData.public_gists === 'number' ? userData.public_gists : 0,
-      loaded: true,
-    };
-  }
-
-  const reposRes = await fetch(
-    `https://api.github.com/users/${initialStats.login}/repos?sort=updated&per_page=6`,
-    { headers, signal: controller.signal }
-  );
-
-  clearTimeout(timer);
-
-  if (reposRes.ok) {
-    const reposData = await reposRes.json();
-    if (Array.isArray(reposData)) {
-      const nonFork = reposData.filter((r) => !r.fork).slice(0, 4);
-      const source = nonFork.length > 0 ? nonFork : reposData.slice(0, 4);
-      initialRepos = source.map((r) => ({
-        name: String(r.name || 'repository'),
-        html_url: String(r.html_url || `https://github.com/${initialStats.login}`),
-        description: r.description ? String(r.description) : null,
-        language: r.language ? String(r.language) : null,
-        stargazers_count: Number(r.stargazers_count) || 0,
-        forks_count: Number(r.forks_count) || 0,
-        pushed_at: r.pushed_at ? String(r.pushed_at) : null,
-      }));
-      if (!initialStats.loaded) {
-        initialStats.public_repos = reposData.length;
-      }
-    }
-  }
-} catch (_) {
-  // Silent fallback: client-side live fetch will run in the browser
-}
+const stats = ['repos', 'followers'] as const;
 ---
-
-<section id="github" class="w-full py-8 sm:py-12">
-  <div class="w-full max-w-6xl mx-auto px-4 sm:px-8 space-y-6">
-    <!-- Unified GitHub Live Telemetry Board (Wrapped in Tactile Card so text never collides with background canvas) -->
-    <div class="reveal-on-scroll tactile-card p-5 sm:p-7 space-y-5 font-sans">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3">
-          <span class="px-3 py-1 rounded-full bg-[var(--tint-violet)] text-violet-950 font-mono text-xs font-extrabold">
-            LIVE GITHUB TELEMETRY
-          </span>
-          <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[var(--text-primary)]">
-            <span data-lang="id">{translations.id.github.header}</span>
-            <span data-lang="en">{translations.en.github.header}</span>
-          </h2>
-        </div>
-        <span class="px-3 py-1 rounded-full bg-[var(--bg-elevated)] font-mono text-xs font-bold text-[var(--text-primary)]">
-          GusAdi (@{initialStats.login})
-        </span>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="tactile-card hover-lift p-5 bg-[var(--tint-mint)]">
-          <div class="text-xs text-teal-900 font-bold mb-1">
-            <span data-lang="id">{translations.id.github.statsRepos}</span>
-            <span data-lang="en">{translations.en.github.statsRepos}</span>
-          </div>
-          <div id="github-stat-repos" class="font-display text-3xl sm:text-4xl font-extrabold text-teal-950">
-            {initialStats.public_repos}
-          </div>
-        </div>
-
-        <div class="tactile-card hover-lift p-5 bg-[var(--tint-sky)]">
-          <div class="text-xs text-blue-900 font-bold mb-1">
-            <span data-lang="id">{translations.id.github.statsFollowers}</span>
-            <span data-lang="en">{translations.en.github.statsFollowers}</span>
-          </div>
-          <div id="github-stat-followers" class="font-display text-3xl sm:text-4xl font-extrabold text-blue-950">
-            {initialStats.followers}
-          </div>
-        </div>
-
-        <div class="tactile-card hover-lift p-5 bg-[var(--tint-amber)]">
-          <div class="text-xs text-amber-900 font-bold mb-1">
-            <span data-lang="id">{translations.id.github.statsGists}</span>
-            <span data-lang="en">{translations.en.github.statsGists}</span>
-          </div>
-          <div id="github-stat-gists" class="font-display text-3xl sm:text-4xl font-extrabold text-amber-950">
-            {initialStats.public_gists}
-          </div>
-        </div>
-
-        <div class="tactile-card hover-lift p-5 flex flex-col justify-between bg-[var(--tint-violet)]">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs text-violet-900 font-bold">GitHub Profile</span>
-            <button
-              type="button"
-              id="github-live-refresh-btn"
-              class="text-xs text-violet-800 hover:underline font-bold cursor-pointer"
-              title="Force live sync from GitHub API"
-            >
-              ↻ Sync Live
-            </button>
-          </div>
-          <a
-            id="github-profile-link"
-            href={`https://github.com/${initialStats.login}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="font-display text-base sm:text-lg font-extrabold text-violet-950 hover:underline truncate mt-1"
-          >
-            <span id="github-display-name">{initialStats.displayName}</span>
-            <span id="github-handle-sub" class="text-xs font-sans font-semibold text-violet-800 ml-1">
-              (@{initialStats.login})
-            </span> ↗
-          </a>
-        </div>
-      </div>
-
-      <!-- Live Sync Status Line -->
-      <div id="github-sync-status" class="text-xs text-[var(--text-muted)] hidden"></div>
-    </div>
-
-    <!-- 2. Contribution Heatmap + Interactive Snake in Soft Panel -->
-    <div class="reveal-on-scroll soft-panel spotlight-surface p-6 sm:p-7 space-y-5 font-sans select-none" style="--stagger: 1;">
-      <div class="flex flex-wrap items-baseline justify-between gap-3">
+<section id="github" class="section" aria-labelledby="github-title" tabindex="-1" data-github-user={githubUsername}>
+  <div class="section-heading">
+    <h1 class="section-title" id="github-title"><Localized text={{ id: t.id.github.title, en: t.en.github.title }} /></h1>
+    <a class="button" href={githubUrl}><Github size={18} aria-hidden="true" />@{githubUsername}</a>
+  </div>
+  <div class="github-panel">
+    <p data-github-status role="status"><Localized text={{ id: t.id.github.unavailable, en: t.en.github.unavailable }} /></p>
+    <template data-github-loading><Localized text={{ id: t.id.github.loading, en: t.en.github.loading }} /></template>
+    <dl class="github-stats" hidden>
+      {stats.map((key) => (
         <div>
-          <h3 class="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-            <span data-lang="id">{translations.id.github.calendarTitle}</span>
-            <span data-lang="en">{translations.en.github.calendarTitle}</span>
-          </h3>
-          <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
-            <span data-lang="id">{translations.id.github.calendarSub}</span>
-            <span data-lang="en">{translations.en.github.calendarSub}</span>
-          </p>
+          <dt><Localized text={{ id: t.id.github[key], en: t.en.github[key] }} /></dt>
+          <dd data-stat={key}></dd>
         </div>
-
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span id="calendar-hover-info" class="text-xs text-[var(--accent-primary)] hidden md:inline font-medium mr-1"></span>
-
-          <span
-            id="snake-score-badge"
-            class="hidden font-mono text-xs text-[var(--text-secondary)]"
-          >
-            🐍 0 / 0
-          </span>
-
-          <button
-            type="button"
-            id="snake-toggle-btn"
-            class="hidden pill-btn bg-[var(--accent-primary)] text-[var(--accent-ink)] font-semibold px-3.5 py-1 text-xs cursor-pointer"
-            aria-label="Toggle contribution snake animation"
-          >
-            <span id="snake-toggle-label">🐍 Jeda</span>
-          </button>
-
-          <button
-            type="button"
-            id="snake-reset-btn"
-            class="hidden pill-btn border border-[var(--border-strong)] hover:border-[var(--accent-primary)] text-[var(--text-primary)] font-medium px-3 py-1 text-xs cursor-pointer"
-            title="Reset eaten contributions"
-          >
-            ↻ Reset
-          </button>
-
-          <span id="calendar-total-count" class="text-[var(--text-secondary)] font-semibold text-xs"></span>
+      ))}
+    </dl>
+    <p data-stats-error hidden><Localized text={{ id: t.id.github.statsUnavailable, en: t.en.github.statsUnavailable }} /></p>
+    <div class="github-calendar">
+      <h2 id="calendar-title"><Localized text={{ id: t.id.github.calendar, en: t.en.github.calendar }} /></h2>
+      <p data-calendar-error hidden><Localized text={{ id: t.id.github.calendarUnavailable, en: t.en.github.calendarUnavailable }} /></p>
+      <p data-calendar-empty hidden><Localized text={{ id: t.id.github.empty, en: t.en.github.empty }} /></p>
+      <div data-calendar-data hidden>
+        <p id="calendar-total"><span data-calendar-total></span> <Localized text={{ id: t.id.github.total, en: t.en.github.total }} /></p>
+        <div class="calendar-scroll" role="region" aria-labelledby="calendar-title" aria-describedby="calendar-total" tabindex="0">
+          <div class="calendar-grid" aria-hidden="true"></div>
         </div>
-      </div>
-
-      <!-- Loading State -->
-      <div id="calendar-loading" class="py-6 text-[var(--text-muted)] text-sm">
-        <span data-lang="id">{translations.id.github.calendarLoading}</span>
-        <span data-lang="en">{translations.en.github.calendarLoading}</span>
-      </div>
-
-      <!-- Error / Fallback State -->
-      <div id="calendar-fallback" class="hidden py-6 space-y-3">
-        <div class="text-[var(--status-warn)] text-sm font-medium">
-          <span data-lang="id">{translations.id.github.calendarError}</span>
-          <span data-lang="en">{translations.en.github.calendarError}</span>
-        </div>
-        <div>
-          <a
-            id="github-fallback-link"
-            href={`https://github.com/${initialStats.login}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="pill-btn inline-flex items-center gap-2 border border-[var(--border-strong)] text-[var(--accent-primary)] px-4 py-2 text-xs font-semibold"
-          >
-            <span data-lang="id">{translations.id.github.openGithub}</span>
-            <span data-lang="en">{translations.en.github.openGithub}</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- Heatmap Grid Container -->
-      <div
-        id="calendar-container"
-        class="hidden overflow-x-auto pb-2"
-        role="region"
-        aria-label="GitHub contribution heatmap for the past 12 months"
-      >
-        <div id="calendar-matrix" class="flex justify-between gap-[4px] min-w-[720px] py-2"></div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 text-xs text-[var(--text-muted)]">
-          <div class="flex items-center gap-2">
-            <span class="w-2.5 h-2.5 rounded-xs bg-[var(--accent-secondary)]"></span>
-            <span data-lang="id">Ular memakan kontribusi aktif secara otomatis</span>
-            <span data-lang="en">Snake traverses active contribution cells</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span>
-              <span data-lang="id">{translations.id.github.less}</span>
-              <span data-lang="en">{translations.en.github.less}</span>
-            </span>
-            <span class="w-3 h-3 rounded-xs bg-[var(--bg-elevated)]"></span>
-            <span class="w-3 h-3 rounded-xs bg-[var(--gh-lvl-1)]"></span>
-            <span class="w-3 h-3 rounded-xs bg-[var(--gh-lvl-2)]"></span>
-            <span class="w-3 h-3 rounded-xs bg-[var(--gh-lvl-3)]"></span>
-            <span class="w-3 h-3 rounded-xs bg-[var(--gh-lvl-4)]"></span>
-            <span>
-              <span data-lang="id">{translations.id.github.more}</span>
-              <span data-lang="en">{translations.en.github.more}</span>
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- 3. Recent Public Repositories: Tactile Card Container for High Contrast -->
-    <div class="reveal-on-scroll tactile-card p-6 sm:p-7 space-y-4 font-sans" style="--stagger: 2;">
-      <div class="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <h3 class="text-lg sm:text-xl font-bold text-[var(--text-primary)]">
-            <span data-lang="id">{translations.id.github.recentReposTitle}</span>
-            <span data-lang="en">{translations.en.github.recentReposTitle}</span>
-          </h3>
-          <p class="text-xs sm:text-sm text-[var(--text-secondary)] mt-0.5">
-            <span data-lang="id">{translations.id.github.recentReposSub}</span>
-            <span data-lang="en">{translations.en.github.recentReposSub}</span>
-          </p>
-        </div>
-        <a
-          id="github-all-repos-link"
-          href={`https://github.com/${initialStats.login}?tab=repositories`}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="text-xs sm:text-sm text-[var(--accent-primary)] hover:underline font-semibold"
-        >
-          <span data-lang="id">Lihat semua repositori ↗</span>
-          <span data-lang="en">View all repositories ↗</span>
-        </a>
-      </div>
-
-      <div id="github-repos-grid" class="divide-y divide-[var(--border-subtle)]">
-        {initialRepos.length > 0 ? (
-          initialRepos.map((repo) => (
-            <a
-              href={repo.html_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 group transition-colors font-sans"
-            >
-              <div class="space-y-1 max-w-2xl">
-                <span class="font-sans text-base sm:text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors">
-                  {repo.name} ↗
-                </span>
-                <p class="font-sans text-sm text-[var(--text-secondary)] leading-relaxed">
-                  {repo.description || 'Public repository on GitHub.'}
-                </p>
-              </div>
-              <div class="flex items-center gap-3 text-xs text-[var(--text-muted)] shrink-0">
-                <span class="text-[var(--text-secondary)] font-medium">{repo.language || 'Code'}</span>
-                <span>
-                  ★ {repo.stargazers_count}
-                  {repo.pushed_at ? ` · ${repo.pushed_at.slice(0, 10)}` : ''}
-                </span>
-              </div>
-            </a>
-          ))
-        ) : (
-          <div class="py-4 text-sm text-[var(--text-muted)]">
-            <span data-lang="id">{translations.id.github.reposEmpty}</span>
-            <span data-lang="en">{translations.en.github.reposEmpty}</span>
-          </div>
-        )}
+        <p class="calendar-legend">
+          <Localized text={{ id: t.id.github.less, en: t.en.github.less }} />
+          {[0, 1, 2, 3, 4].map((level) => <span class="calendar-day" data-level={level} aria-hidden="true"></span>)}
+          <Localized text={{ id: t.id.github.more, en: t.en.github.more }} />
+        </p>
       </div>
     </div>
   </div>
 </section>
 
-<script define:vars={{ username: initialStats.login, serverStats: initialStats }}>
-  const activeUsername = username;
-  const CACHE_TTL_MS = 15 * 60 * 1000;
-
-  const syncStatusEl = document.getElementById('github-sync-status');
-
-  function setSyncStatus(msg, isWarn = false) {
-    if (!syncStatusEl) return;
-    if (!msg) {
-      syncStatusEl.classList.add('hidden');
-      syncStatusEl.textContent = '';
-      return;
-    }
-    syncStatusEl.textContent = msg;
-    syncStatusEl.classList.remove('hidden');
-    syncStatusEl.className = isWarn
-      ? 'text-xs text-[var(--status-warn)] font-medium'
-      : 'text-xs text-[var(--text-muted)]';
+<script>
+  interface Day {
+    date: string;
+    count: number;
+    level: number;
   }
 
-  function readCache(key, allowStale = false) {
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed.ts !== 'number') return null;
-      if (!allowStale && Date.now() - parsed.ts > CACHE_TTL_MS) return null;
-      return parsed.data;
-    } catch (_) {
-      return null;
+  const section = document.querySelector<HTMLElement>('[data-github-user]');
+  const user = section?.dataset.githubUser;
+
+  function object(value: unknown): Record<string, unknown> | undefined {
+    return value !== null && typeof value === 'object' ? value as Record<string, unknown> : undefined;
+  }
+
+  function isCount(value: unknown): value is number {
+    return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
+  }
+
+  function isDay(value: unknown): value is Day {
+    const day = object(value);
+    return !!day && typeof day.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day.date)
+      && !Number.isNaN(Date.parse(day.date)) && isCount(day.count) && isCount(day.level) && day.level <= 4;
+  }
+
+  function parseStats(raw: unknown) {
+    const data = object(raw);
+    if (isCount(data?.public_repos) && isCount(data.followers)) {
+      return { public_repos: data.public_repos, followers: data.followers };
     }
   }
 
-  function writeCache(key, data) {
-    try {
-      localStorage.setItem(key, JSON.stringify({ ts: Date.now(), data }));
-    } catch (_) {}
+  function parseCalendar(raw: unknown) {
+    const days = object(raw)?.contributions;
+    if (!Array.isArray(days) || days.length > 371 || !days.every(isDay)) return;
+    if (days.some((day, index) => index > 0 && Date.parse(day.date) - Date.parse(days[index - 1].date) !== 86_400_000)) return;
+    return { contributions: days };
   }
 
-  async function fetchWithTimeout(url, timeoutMs = 8000) {
+  async function getData<T>(url: string, key: string, parse: (raw: unknown) => T | undefined) {
+    const cacheKey = `portfolio_github_v1_${user}_${key}`;
+    let stale: T | undefined;
+
+    try {
+      const cached = object(JSON.parse(localStorage.getItem(cacheKey) ?? 'null'));
+      stale = parse(cached?.data);
+      const age = typeof cached?.time === 'number' ? Date.now() - cached.time : Infinity;
+      if (stale && age >= 0 && age < 3_600_000) return stale;
+    } catch {}
+
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const res = await fetch(url, {
-        headers: { Accept: 'application/vnd.github+json' },
-        signal: controller.signal,
-      });
-      return res;
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) return stale;
+      const data = parse(await response.json());
+      if (!data) return stale;
+      try { localStorage.setItem(cacheKey, JSON.stringify({ time: Date.now(), data })); } catch {}
+      return data;
+    } catch {
+      return stale;
     } finally {
-      clearTimeout(timer);
+      clearTimeout(timeout);
     }
   }
 
-  function animateCount(el, targetValue) {
-    if (!el) return;
-    const target = Number(targetValue);
-    if (Number.isNaN(target) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      el.textContent = String(targetValue ?? '0');
-      return;
-    }
-    const duration = 650;
-    const startTime = performance.now();
-    function tick(now) {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = String(Math.round(target * eased));
-      if (progress < 1) {
-        requestAnimationFrame(tick);
-      } else {
-        el.textContent = String(target);
-      }
-    }
-    requestAnimationFrame(tick);
-  }
-
-  function updateProfileLinks(loginHandle, displayName) {
-    const profileLink = document.getElementById('github-profile-link');
-    const displayEl = document.getElementById('github-display-name');
-    const handleSubEl = document.getElementById('github-handle-sub');
-    const fallbackLink = document.getElementById('github-fallback-link');
-    const allReposLink = document.getElementById('github-all-repos-link');
-    const contactLink = document.getElementById('contact-github-link');
-    const contactText = document.getElementById('contact-github-text');
-
-    if (profileLink) profileLink.setAttribute('href', `https://github.com/${loginHandle}`);
-    if (fallbackLink) fallbackLink.setAttribute('href', `https://github.com/${loginHandle}`);
-    if (allReposLink) allReposLink.setAttribute('href', `https://github.com/${loginHandle}?tab=repositories`);
-    if (contactLink) contactLink.setAttribute('href', `https://github.com/${loginHandle}`);
-    if (contactText) contactText.textContent = `github.com/${loginHandle}`;
-    if (displayEl) displayEl.textContent = displayName || loginHandle;
-    if (handleSubEl) handleSubEl.textContent = `(@${loginHandle})`;
-  }
-
-  function renderUserStats(data) {
-    const repoEl = document.getElementById('github-stat-repos');
-    const followersEl = document.getElementById('github-stat-followers');
-    const gistsEl = document.getElementById('github-stat-gists');
-
-    animateCount(repoEl, data.public_repos ?? 0);
-    animateCount(followersEl, data.followers ?? 0);
-    animateCount(gistsEl, data.public_gists ?? 0);
-
-    updateProfileLinks(activeUsername, data.name || 'GusAdi');
-  }
-
-  async function fetchUserStats(forceRefresh = false) {
-    const cacheKey = `gh_stats_v4_${activeUsername}`;
-    if (!forceRefresh) {
-      const cached = readCache(cacheKey, false);
-      if (cached) {
-        renderUserStats(cached);
-        return;
-      }
-    }
-
-    try {
-      const res = await fetchWithTimeout(`https://api.github.com/users/${activeUsername}`);
-
-      if (!res.ok) {
-        const stale = readCache(cacheKey, true);
-        if (stale) {
-          renderUserStats(stale);
-        } else if (serverStats) {
-          renderUserStats(serverStats);
-        }
-        if (res.status === 403 || res.status === 429) {
-          setSyncStatus(
-            'Info: Batas 60 request/jam GitHub API publik tercapai. Tambahkan GITHUB_TOKEN di .env untuk kuota 5.000/jam.',
-            true
-          );
-        }
-        return;
-      }
-
-      const data = await res.json();
-      const subset = {
-        login: activeUsername,
-        name: data.name || 'GusAdi',
-        public_repos: data.public_repos ?? 0,
-        followers: data.followers ?? 0,
-        public_gists: data.public_gists ?? 0,
-      };
-      writeCache(cacheKey, subset);
-      renderUserStats(subset);
-      setSyncStatus('');
-    } catch (_) {
-      const stale = readCache(cacheKey, true);
-      if (stale) renderUserStats(stale);
-    }
-  }
-
-  let snakeInterval = null;
-  let snakeRunning = false;
-  let gridCells = [];
-  let foodCoords = new Set();
-  let initialFoodCoords = [];
-  let snakeSegments = [];
-  let maxSnakeLength = 7;
-  let eatenCount = 0;
-  let totalFoodCount = 0;
-
-  const SNAKE_CLASSES = ['snake-head', 'snake-body-1', 'snake-body-2', 'snake-body-3', 'snake-tail'];
-
-  function updateSnakeScoreUI() {
-    const scoreBadge = document.getElementById('snake-score-badge');
-    if (scoreBadge) {
-      scoreBadge.textContent = `🐍 ${eatenCount} / ${totalFoodCount}`;
-    }
-  }
-
-  function clearSnakeClasses() {
-    for (let c = 0; c < gridCells.length; c++) {
-      for (let r = 0; r < (gridCells[c]?.length || 0); r++) {
-        const el = gridCells[c][r];
-        if (el) el.classList.remove(...SNAKE_CLASSES);
-      }
-    }
-  }
-
-  function drawSnake() {
-    clearSnakeClasses();
-    snakeSegments.forEach(([c, r], idx) => {
-      const cell = gridCells[c]?.[r];
-      if (!cell) return;
-      if (idx === 0) {
-        cell.classList.add('snake-head');
-      } else if (idx === 1) {
-        cell.classList.add('snake-body-1');
-      } else if (idx === 2) {
-        cell.classList.add('snake-body-2');
-      } else if (idx <= 4) {
-        cell.classList.add('snake-body-3');
-      } else {
-        cell.classList.add('snake-tail');
-      }
-    });
-  }
-
-  function resetFoodAndSnake() {
-    foodCoords.clear();
-    initialFoodCoords.forEach(([c, r]) => {
-      foodCoords.add(`${c},${r}`);
-      const cell = gridCells[c]?.[r];
-      if (cell) cell.classList.remove('is-eaten');
-    });
-    eatenCount = 0;
-    totalFoodCount = initialFoodCoords.length;
-    maxSnakeLength = 7;
-    snakeSegments = [
-      [0, 0],
-      [0, 1],
-      [0, 2],
-    ];
-    updateSnakeScoreUI();
-    drawSnake();
-  }
-
-  function findNextTarget(headC, headR) {
-    if (foodCoords.size === 0) return null;
-    let bestTarget = null;
-    let bestScore = Infinity;
-
-    foodCoords.forEach((key) => {
-      const [fc, fr] = key.split(',').map(Number);
-      const dist = Math.abs(fc - headC) + Math.abs(fr - headR);
-      const score = dist + fc * 0.15;
-      if (score < bestScore) {
-        bestScore = score;
-        bestTarget = [fc, fr];
-      }
-    });
-
-    return bestTarget;
-  }
-
-  function stepSnake() {
-    if (!gridCells.length) return;
-
-    if (foodCoords.size === 0 && totalFoodCount > 0) {
-      resetFoodAndSnake();
-      return;
-    }
-
-    const [headC, headR] = snakeSegments[0];
-    const target = findNextTarget(headC, headR) || [
-      Math.floor(Math.random() * gridCells.length),
-      Math.floor(Math.random() * 7),
-    ];
-
-    const dirs = [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ];
-
-    const bodySet = new Set(snakeSegments.slice(0, -1).map(([c, r]) => `${c},${r}`));
-
-    const validMoves = [];
-    for (const [dc, dr] of dirs) {
-      const nc = headC + dc;
-      const nr = headR + dr;
-      if (nc >= 0 && nc < gridCells.length && nr >= 0 && nr < (gridCells[nc]?.length || 0)) {
-        const inBody = bodySet.has(`${nc},${nr}`);
-        const dist = Math.abs(target[0] - nc) + Math.abs(target[1] - nr);
-        validMoves.push({ nc, nr, inBody, dist });
-      }
-    }
-
-    if (!validMoves.length) return;
-
-    validMoves.sort((a, b) => {
-      if (a.inBody !== b.inBody) return a.inBody ? 1 : -1;
-      return a.dist - b.dist;
-    });
-
-    const bestMove = validMoves[0];
-    const nextCoord = [bestMove.nc, bestMove.nr];
-    const nextKey = `${bestMove.nc},${bestMove.nr}`;
-
-    snakeSegments.unshift(nextCoord);
-
-    if (foodCoords.has(nextKey)) {
-      foodCoords.delete(nextKey);
-      eatenCount++;
-      if (maxSnakeLength < 11 && eatenCount % 4 === 0) {
-        maxSnakeLength++;
-      }
-      const eatenCell = gridCells[bestMove.nc]?.[bestMove.nr];
-      if (eatenCell) {
-        eatenCell.classList.add('is-eaten');
-      }
-      updateSnakeScoreUI();
-    }
-
-    while (snakeSegments.length > maxSnakeLength) {
-      snakeSegments.pop();
-    }
-
-    drawSnake();
-  }
-
-  function startSnake() {
-    if (snakeInterval) clearInterval(snakeInterval);
-    snakeRunning = true;
-    snakeInterval = setInterval(stepSnake, 85);
-    const toggleLabel = document.getElementById('snake-toggle-label');
-    if (toggleLabel) toggleLabel.textContent = '🐍 Jeda';
-  }
-
-  function pauseSnake() {
-    if (snakeInterval) clearInterval(snakeInterval);
-    snakeInterval = null;
-    snakeRunning = false;
-    const toggleLabel = document.getElementById('snake-toggle-label');
-    if (toggleLabel) toggleLabel.textContent = '🐍 Main';
-  }
-
-  let snakeControlsBound = false;
-
-  function initSnakeGame() {
-    const scoreBadge = document.getElementById('snake-score-badge');
-    const toggleBtn = document.getElementById('snake-toggle-btn');
-    const resetBtn = document.getElementById('snake-reset-btn');
-
-    scoreBadge?.classList.remove('hidden');
-    toggleBtn?.classList.remove('hidden');
-    resetBtn?.classList.remove('hidden');
-
-    resetFoodAndSnake();
-
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      startSnake();
-    } else {
-      pauseSnake();
-    }
-
-    if (!snakeControlsBound) {
-      snakeControlsBound = true;
-      toggleBtn?.addEventListener('click', () => {
-        if (snakeRunning) {
-          pauseSnake();
-        } else {
-          startSnake();
-        }
-      });
-
-      resetBtn?.addEventListener('click', () => {
-        resetFoodAndSnake();
-        if (!snakeRunning) startSnake();
-      });
-    }
-  }
-
-  function renderContributions(data) {
-    const loadingEl = document.getElementById('calendar-loading');
-    const containerEl = document.getElementById('calendar-container');
-    const fallbackEl = document.getElementById('calendar-fallback');
-    const matrixEl = document.getElementById('calendar-matrix');
-    const totalCountEl = document.getElementById('calendar-total-count');
-    const hoverInfoEl = document.getElementById('calendar-hover-info');
-
-    const contributions = data.contributions || [];
-    if (!contributions.length) throw new Error('Empty contributions');
-
-    if (totalCountEl && data.total?.lastYear !== undefined) {
-      totalCountEl.textContent = `· ${data.total.lastYear} contributions`;
-    }
-
-    const weeks = [];
-    let currentWeek = [];
-
-    contributions.forEach((day, index) => {
-      currentWeek.push(day);
-      if (currentWeek.length === 7 || index === contributions.length - 1) {
-        weeks.push(currentWeek);
-        currentWeek = [];
-      }
-    });
-
-    const levelClasses = [
-      'bg-[var(--bg-elevated)]',
-      'bg-[var(--gh-lvl-1)]',
-      'bg-[var(--gh-lvl-2)]',
-      'bg-[var(--gh-lvl-3)]',
-      'bg-[var(--gh-lvl-4)]',
-    ];
-
-    if (matrixEl) {
-      initialFoodCoords = [];
-
-      matrixEl.innerHTML = weeks
-        .map((week, wIdx) => {
-          const daysHtml = week
-            .map((d, dIdx) => {
-              const lvl = Math.min(Math.max(Number(d.level) || 0, 0), 4);
-              const colorClass = levelClasses[lvl];
-              const safeDate = String(d.date || '').replace(/[^0-9-]/g, '');
-              const safeCount = Number(d.count) || 0;
-              if (lvl > 0) {
-                initialFoodCoords.push([wIdx, dIdx]);
-              }
-              return `<div class="gh-cell w-3 h-3 ${colorClass}" data-col="${wIdx}" data-row="${dIdx}" data-level="${lvl}" data-date="${safeDate}" data-count="${safeCount}" title="${safeDate}: ${safeCount} contributions"></div>`;
-            })
-            .join('');
-          return `<div class="flex flex-col gap-[4px] animate-boot-line" style="animation-delay: ${wIdx * 8}ms;">${daysHtml}</div>`;
-        })
-        .join('');
-
-      gridCells = weeks.map(() => []);
-      matrixEl.querySelectorAll('.gh-cell').forEach((cell) => {
-        const c = Number(cell.getAttribute('data-col'));
-        const r = Number(cell.getAttribute('data-row'));
-        if (!Number.isNaN(c) && !Number.isNaN(r)) {
-          gridCells[c][r] = cell;
-        }
-
-        cell.addEventListener('mouseenter', () => {
-          const dt = cell.getAttribute('data-date');
-          const cnt = cell.getAttribute('data-count');
-          if (hoverInfoEl && dt) {
-            hoverInfoEl.textContent = `${dt} · ${cnt} contributions`;
-          }
-        });
-      });
-
-      matrixEl.addEventListener('mouseleave', () => {
-        if (hoverInfoEl) hoverInfoEl.textContent = '';
-      });
-
-      initSnakeGame();
-    }
-
-    loadingEl?.classList.add('hidden');
-    fallbackEl?.classList.add('hidden');
-    containerEl?.classList.remove('hidden');
-  }
-
-  async function fetchContributions(forceRefresh = false) {
-    const loadingEl = document.getElementById('calendar-loading');
-    const fallbackEl = document.getElementById('calendar-fallback');
-    const cacheKey = `gh_contrib_v4_${activeUsername}`;
-
-    if (!forceRefresh) {
-      const cached = readCache(cacheKey, false);
-      if (cached) {
-        try {
-          renderContributions(cached);
-          return;
-        } catch (_) {}
-      }
-    }
-
-    try {
-      const res = await fetchWithTimeout(
-        `https://github-contributions-api.jogruber.de/v4/${activeUsername}?y=last`
-      );
-      if (!res.ok) throw new Error('API failed');
-
-      const data = await res.json();
-      renderContributions(data);
-      writeCache(cacheKey, data);
-    } catch (_) {
-      const stale = readCache(cacheKey, true);
-      if (stale) {
-        try {
-          renderContributions(stale);
-          return;
-        } catch (_) {}
-      }
-      loadingEl?.classList.add('hidden');
-      fallbackEl?.classList.remove('hidden');
-    }
-  }
-
-  function renderRecentRepos(repos) {
-    const gridEl = document.getElementById('github-repos-grid');
-    if (!gridEl || !Array.isArray(repos) || repos.length === 0) return;
-
-    gridEl.innerHTML = '';
-
-    repos.slice(0, 4).forEach((repo) => {
-      const row = document.createElement('a');
-      row.href = String(repo.html_url || `https://github.com/${activeUsername}`);
-      row.target = '_blank';
-      row.rel = 'noopener noreferrer';
-      row.className =
-        'py-4 flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 group transition-colors font-sans';
-
-      const leftDiv = document.createElement('div');
-      leftDiv.className = 'space-y-1 max-w-2xl';
-
-      const nameSpan = document.createElement('span');
-      nameSpan.className =
-        'font-sans text-base sm:text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors';
-      nameSpan.textContent = `${repo.name || 'repository'} ↗`;
-
-      const descP = document.createElement('p');
-      descP.className = 'font-sans text-sm text-[var(--text-secondary)] leading-relaxed';
-      descP.textContent = repo.description || 'Public repository on GitHub.';
-
-      leftDiv.appendChild(nameSpan);
-      leftDiv.appendChild(descP);
-
-      const rightDiv = document.createElement('div');
-      rightDiv.className = 'flex items-center gap-3 text-xs text-[var(--text-muted)] shrink-0';
-
-      const langText = document.createElement('span');
-      langText.className = 'text-[var(--text-secondary)] font-medium';
-      langText.textContent = repo.language || 'Code';
-
-      const statsWrap = document.createElement('span');
-      const stars = Number(repo.stargazers_count) || 0;
-      const updatedDate = repo.pushed_at ? String(repo.pushed_at).slice(0, 10) : '';
-      statsWrap.textContent = `★ ${stars}${updatedDate ? ` · ${updatedDate}` : ''}`;
-
-      rightDiv.appendChild(langText);
-      rightDiv.appendChild(statsWrap);
-
-      row.appendChild(leftDiv);
-      row.appendChild(rightDiv);
-      gridEl.appendChild(row);
-    });
-  }
-
-  async function fetchRecentRepos(forceRefresh = false) {
-    const cacheKey = `gh_repos_v4_${activeUsername}`;
-    if (!forceRefresh) {
-      const cached = readCache(cacheKey, false);
-      if (cached) {
-        renderRecentRepos(cached);
-        return;
-      }
-    }
-
-    try {
-      const res = await fetchWithTimeout(
-        `https://api.github.com/users/${activeUsername}/repos?sort=updated&per_page=6`
-      );
-      if (!res.ok) {
-        const stale = readCache(cacheKey, true);
-        if (stale) renderRecentRepos(stale);
-        return;
-      }
-      const data = await res.json();
-      if (!Array.isArray(data)) return;
-      const cleanRepos = data
-        .filter((r) => !r.fork)
-        .slice(0, 4)
-        .map((r) => ({
-          name: r.name,
-          html_url: r.html_url,
-          description: r.description,
-          language: r.language,
-          stargazers_count: r.stargazers_count,
-          forks_count: r.forks_count,
-          pushed_at: r.pushed_at,
-        }));
-      const listToSave = cleanRepos.length > 0 ? cleanRepos : data.slice(0, 4);
-      writeCache(cacheKey, listToSave);
-      renderRecentRepos(listToSave);
-    } catch (_) {
-      const stale = readCache(cacheKey, true);
-      if (stale) renderRecentRepos(stale);
-    }
-  }
-
-  document.getElementById('github-live-refresh-btn')?.addEventListener('click', async () => {
-    setSyncStatus('Menyinkronkan data live dari GitHub...', false);
-    await fetchUserStats(true);
-    await Promise.all([
-      fetchContributions(true),
-      fetchRecentRepos(true),
+  async function loadActivity() {
+    if (!section || !user) return;
+    const status = section.querySelector<HTMLElement>('[data-github-status]');
+    const loading = section.querySelector<HTMLTemplateElement>('[data-github-loading]');
+    const fallback = status && [...status.childNodes];
+    if (loading) status?.replaceChildren(loading.content.cloneNode(true));
+    section.setAttribute('aria-busy', 'true');
+
+    const [stats, calendar] = await Promise.all([
+      getData(`https://api.github.com/users/${user}`, 'stats', parseStats),
+      getData(`https://github-contributions-api.jogruber.de/v4/${user}?y=last`, 'calendar', parseCalendar),
     ]);
-    window.dispatchEvent(
-      new CustomEvent('portfolio:toast', { detail: { message: '✓ Data GitHub diperbarui' } })
-    );
-  });
 
-  (async () => {
-    await fetchUserStats(false);
-    fetchContributions(false);
-    fetchRecentRepos(false);
-  })();
+    if (stats || calendar) {
+      if (status) status.hidden = true;
+      if (stats) {
+        const repos = section.querySelector('[data-stat="repos"]');
+        const followers = section.querySelector('[data-stat="followers"]');
+        if (repos) repos.textContent = String(stats.public_repos);
+        if (followers) followers.textContent = String(stats.followers);
+      }
+      section.querySelector('.github-stats')?.toggleAttribute('hidden', !stats);
+      section.querySelector('[data-stats-error]')?.toggleAttribute('hidden', !!stats);
+
+      const days = calendar?.contributions ?? [];
+      const total = days.reduce((sum, day) => sum + day.count, 0);
+      if (total > 0) {
+        const label = section.querySelector('[data-calendar-total]');
+        if (label) label.textContent = String(total);
+        const grid = section.querySelector('.calendar-grid');
+        days.forEach((day, index) => {
+          const cell = document.createElement('div');
+          cell.className = 'calendar-day';
+          cell.dataset.level = String(day.level);
+          cell.title = `${day.date} · ${day.count}`;
+          if (index === 0) cell.style.gridRowStart = String(new Date(day.date).getUTCDay() + 1);
+          grid?.append(cell);
+        });
+        section.querySelector('[data-calendar-data]')?.removeAttribute('hidden');
+      }
+      section.querySelector('[data-calendar-empty]')?.toggleAttribute('hidden', !calendar || total > 0);
+      section.querySelector('[data-calendar-error]')?.toggleAttribute('hidden', !!calendar);
+    } else if (fallback) {
+      status?.replaceChildren(...fallback);
+    }
+
+    section.removeAttribute('aria-busy');
+  }
+
+  if (section && 'IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        observer.disconnect();
+        void loadActivity();
+      }
+    }, { rootMargin: '350px' });
+    observer.observe(section);
+  } else {
+    void loadActivity();
+  }
 </script>

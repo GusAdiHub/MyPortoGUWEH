@@ -11,7 +11,7 @@
 
 ## 1. Product Overview
 
-Personal Developer Portfolio adalah website pribadi satu halaman yang memperkenalkan Gus Adi sebagai mahasiswa Informatika dan developer. Website digunakan untuk membangun personal branding, menampilkan kemampuan teknis, mendokumentasikan proyek, serta memudahkan recruiter, calon kolaborator, dan pengunjung menghubungi pemilik portfolio.
+Personal Developer Portfolio adalah website pribadi dengan halaman terpisah yang memperkenalkan Gus Adi sebagai mahasiswa Informatika dan developer. Website digunakan untuk membangun personal branding, menampilkan kemampuan teknis, mendokumentasikan proyek, serta memudahkan recruiter, calon kolaborator, dan pengunjung menghubungi pemilik portfolio.
 
 Website mengutamakan pengalaman yang cepat, responsif, mudah dipelihara, dan memiliki identitas visual developer. Implementasi menggunakan pendekatan static-first Astro. Fitur interaktif ditambahkan secara selektif agar tidak membebani performa.
 
@@ -61,9 +61,9 @@ Website mengutamakan pengalaman yang cepat, responsif, mudah dipelihara, dan mem
 
 ## 6. Information Architecture
 
-MVP menggunakan satu halaman dengan navigasi anchor dan section berikut:
+MVP menggunakan radial sidebar untuk berpindah di antara halaman portofolio berikut.
 
-1. **Navigation** — identitas, anchor links, language switcher, theme switcher.
+1. **Navigation** — identitas, tautan halaman, language switcher, theme switcher.
 2. **Hero** — headline, peran, ringkasan, CTA proyek dan CV, terminal mini opsional.
 3. **About** — profil, minat, fokus, dan currently learning.
 4. **Tech Stack** — teknologi dikelompokkan berdasarkan kategori dan tingkat penggunaan yang jujur.
@@ -78,9 +78,9 @@ Detail proyek dapat menggunakan halaman detail terpisah jika kebutuhan konten da
 ## 7. Functional Requirements
 
 ### FR-01 Navigation
-- Pengunjung dapat berpindah ke section melalui navigasi.
+- Pengunjung dapat berpindah halaman melalui radial sidebar.
 - Navigasi tetap usable pada layar kecil.
-- Anchor navigation tidak menutupi heading section.
+- Setiap halaman menampilkan judulnya tanpa tertutup navigasi.
 - Tautan eksternal diberi penanda yang sesuai.
 
 ### FR-02 Hero

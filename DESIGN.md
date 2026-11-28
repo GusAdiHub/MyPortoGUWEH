@@ -1,22 +1,42 @@
-# Design System & Specification (DESIGN.md)
-## Personal Developer Portfolio — Gus Adi
+# Desain Portofolio Gus Adi
 
-**Status:** v7.0 (Daylight Interactive Studio & Spatial Playground — Eye-Friendly Light Theme)  
-**Alignment:** PRD.md & WBS.md  
-**Stack Target:** Astro + TypeScript + Tailwind CSS v4  
-**Visual Philosophy:** Tactile Dot-Grid Daylight Canvas (`#f5f3ee` + `#ffffff`), Pastel Studio Surfaces (`--tint-mint`, `--tint-sky`, `--tint-amber`, `--tint-rose`, `--tint-violet`), Live 4-Accent Color Switcher (`Mint`, `Coral`, `Ocean`, `Violet`), Expressive `Space Grotesk` + Readable `Plus Jakarta Sans` Typography, Top Floating Capsule Navbar, and Playable Interactive Studio Modules.
+## Arah visual
 
----
+Portofolio multi-halaman dengan gaya editorial teknis. Nama, peran, dan proyek menjadi fokus utama. Galaksi spiral pada hero menghubungkan aksen orbit di navigasi, terminal, dan ilustrasi proyek. Tema awal gelap dengan pilihan tema terang. Space Grotesk digunakan untuk judul, Inter untuk isi, dan monospace untuk detail teknis.
 
-## 1. Visual & UX Architecture (v7.0)
+| Token | Gelap | Terang |
+| --- | --- | --- |
+| Latar | `#0b1018` | `#f4f7fc` |
+| Permukaan | `#121b29` | `#ffffff` |
+| Teks utama | `#f1f5ff` | `#15223a` |
+| Teks sekunder | `#b0bfd3` | `#42516a` |
+| Aksen biru | `#99bdff` | `#234f9a` |
 
-1. **Kanvas Daylight Interactive Studio (Default Light Mode):** Menggunakan latar **Warm Ivory Dot-Grid (`#f5f3ee`)** yang bebas silau dan nyaman di mata, dipadukan kartu 3D taktil (`.tactile-card` dengan bayangan offset lembut) dan header pastel warna-warni (`Mint`, `Sky`, `Amber`, `Violet`).
-2. **Pemilih Warna Aksen Real-Time (`data-accent`):** Pengunjung dapat mengganti warna aksen portofolio secara instan antara **Mint Emerald (`#0d9488`)**, **Sunset Coral (`#ea580c`)**, **Royal Ocean (`#2563eb`)**, dan **Electric Violet (`#7c3aed`)** langsung dari Navbar atau Hero Deck.
-3. **Tata Letak Spatial Playground (Urutan Baru Non-Monoton):**
-   - **Navbar Kapsul Melayang di Atas (`Navbar.astro`):** Tetap di bagian atas (tanpa sidebar) dengan 4 titik pemilih warna aksen, `⌘K`, tombol `Arcade`, pemilih bahasa (`ID/EN`), dan pemilih tema.
-   - **Spatial Kinetic Poster Hero + 3-Pod Control Deck (`Hero.astro`):** Poster tipografi raksasa di tengah dengan stiker melayang (`📍 Bali, Indonesia`), dipadukan 3 Pod Interaktif di bawahnya (**Pod A:** Playable Lo-Fi WebAudio Chord Synth Pad + salin email font normal; **Pod B:** Live Studio Accent Customizer; **Pod C:** Pocket CLI).
-   - **App Cartridge Stage (`Projects.astro`):** Panggung interaktif terpadu di mana pengunjung memilih katrid proyek di kiri (`#01 Plagiarism Checker` atau `#02 SakuKu`) dan langsung mencoba **Live NLP Document Similarity Lab** maupun **Simulasi Interaktif UI Arus Kas SakuKu** di panggung utama.
-   - **Skill Matrix & Conveyor Studio (`TechStack.astro`):** Pita berjalan teknologi yang dapat diklik untuk menginspeksi peran, persentase implementasi, dan konteks proyek secara langsung.
-   - **3D Flippable Developer ID Card & Mozaik Profil (`About.astro`):** Kartu identitas pengembang 3D yang bisa dibalik 180° saat diklik (`Bali, Indonesia`), jam WITA live, filosofi rekayasa, dan rekam jejak akademik terintegrasi (`#experience`).
-   - **Live GitHub Telemetry & Snake Arena (`GitHubActivity.astro`):** Papan metrik pastel + Contribution Snake interaktif untuk `GusAdi (@GusAdiHub)`.
-   - **Direct Dispatch Postcard (`Contact.astro`):** Kartu pos kontak dengan `Plus Jakarta Sans` (`font-sans`) normal sepenuhnya pada alamat email `gusplet123@gmail.com` dan formulir pesan.
+Token komponen dan breakpoint dikelola di `src/styles/global.css`.
+
+## Navigasi dan preferensi
+
+- Sidebar desktop berawal tertutup dan menyisakan rail ringkas. Tombol Menu membuka enam tombol terpisah di sepanjang busur. Sepasang garis orbit tipis mengikuti sisi dalam lengkungan tombol. Bentuk kapsul dan jarak vertikal yang merata membantu keenam tujuan terbaca sebagai satu kelompok. Busur desktop memakai setengah kiri viewport. Tombol radial mengambang di atas blur lokal di area tersebut. Gradasi elips melembutkan tepian blur di sepanjang bulan sabit. Konten di luar area tersebut tetap tajam, dapat diklik, dan dapat digulir.
+- Pada lebar hingga `55rem` atau tinggi hingga `28rem`, tombol Menu berada di bawah layar dan tujuan terbuka dalam bentuk kipas. Kipas memakai setengah bagian bawah viewport dengan orbit elips. Pada layar yang sangat pendek, area minimum menjaga jarak antartombol. Menu menutup dari tombol yang sama, saat tujuan dipilih, saat pengguna menekan Escape, atau saat pengguna mengklik di luarnya.
+- Tautan navigasi tetap tersedia saat JavaScript tidak berjalan. Pada layar kecil, tautan tampil sebagai daftar biasa. Preferensi bahasa dan tema memakai pilihan lokal yang valid jika tersedia.
+- Saat menu dibuka, tautan bergeser sedikit dari pusat ke posisi orbit secara bergiliran. Saat ditutup, tautan langsung keluar dari urutan fokus sambil panel memudar.
+- Beranda, Proyek, Profil, Keahlian, GitHub, dan Kontak memiliki URL masing-masing. Tombol radial halaman aktif memakai warna aksen dan `aria-current="page"`. Tautan anchor dari beranda versi lama dialihkan ke halaman terkait saat JavaScript tersedia.
+- Tombol Menu menerima fokus saat menu dibuka dan saat menu ditutup lewat tombol atau Escape. Preferensi reduced motion mematikan animasi, transisi, dan scroll halus.
+
+## Konten dan layout
+
+- Konten dipusatkan dengan lebar maksimum yang konsisten. Setiap halaman menampilkan judul di atas isi utama.
+- Hero menampilkan nama, peran, pengantar singkat, dan tombol menuju proyek atau kontak. Panel `profile.ts` meringkas fokus dan menyediakan tautan GitHub.
+- Studi kasus ditampilkan dalam dua kolom, dengan ruang lebih untuk proyek utama pada desktop lebar. Pada layar sempit, kartu disusun dalam satu kolom. Detail dapat dibuka dengan elemen HTML `details`.
+- Kartu menggunakan screenshot asli jika aset tersedia. Ilustrasi CSS mendampingi proyek yang belum memiliki screenshot.
+- Profil dan pendidikan berada dalam satu bagian. Keahlian dikelompokkan menurut kategori. Chip bergaris putus-putus disertai legenda untuk teknologi yang sedang dipelajari.
+- GitHub menampilkan statistik dan kalender jika data tersedia. Tautan profil tetap terlihat saat pemuatan dan kegagalan. Kontak memakai tautan email serta profil yang tersedia.
+
+## Visual galaksi dan gerak
+
+- `public/galaxy-hero.webp` adalah ilustrasi galaksi dekoratif dari imagegen bawaan. Gambar digunakan ulang pada ilustrasi proyek untuk menghemat unduhan.
+- Hero memadukan satu gambar dengan bintang dan dua jalur orbit berbasis CSS. Gerak masuk hero, gerak orbit, dan interaksi kartu memakai CSS. Konten utama dapat dibaca dengan animasi dimatikan.
+
+### Prompt imagegen
+
+> Use case: stylized-concept. Asset type: decorative background for a developer portfolio hero. Wide 3:2 cinematic deep-space scene. A single clearly recognizable tilted spiral galaxy, centered at 63% horizontal and 50% vertical, with a luminous periwinkle and pale warm-white core, rich indigo and violet dust arms, fine wisps of icy blue and a sparse authentic scattering of tiny white stars. The galaxy fills most of the frame while dissolving organically into completely dark midnight navy at the outer edges, especially the left third, for a clean blend behind website content. Professional observatory photography aesthetic, nuanced contrast, crisp starlight, restrained color. No planets, astronauts, text, letters, borders, logos, interface, or watermark.

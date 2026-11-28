@@ -1,0 +1,56 @@
+---
+import { Moon, Sun } from 'lucide-astro';
+import Localized from './Localized.astro';
+import { translations as t } from '../data/i18n';
+---
+<div class="preferences" hidden>
+  <div class="languages" role="group" aria-labelledby="language-label">
+    <span id="language-label" class="sr-only"><Localized text={{ id: t.id.preferences.language, en: t.en.preferences.language }} /></span>
+    <button type="button" data-set-language="id" aria-label="Bahasa Indonesia" lang="id">ID</button>
+    <button type="button" data-set-language="en" aria-label="English" lang="en">EN</button>
+  </div>
+  <button type="button" class="theme-toggle" aria-labelledby="theme-label">
+    <span class="theme-to-light"><Sun size={18} aria-hidden="true" /></span>
+    <span class="theme-to-dark"><Moon size={18} aria-hidden="true" /></span>
+    <span id="theme-label" class="sr-only">
+      <span class="theme-to-light"><Localized text={{ id: t.id.preferences.light, en: t.en.preferences.light }} /></span>
+      <span class="theme-to-dark"><Localized text={{ id: t.id.preferences.dark, en: t.en.preferences.dark }} /></span>
+    </span>
+  </button>
+</div>
+
+<script>
+  const preferences = document.querySelector<HTMLElement>('.preferences');
+  const languageButtons = preferences?.querySelectorAll<HTMLButtonElement>('[data-set-language]');
+  const root = document.documentElement;
+
+  function setLanguage(language: 'id' | 'en') {
+    root.lang = language;
+    document.title = (language === 'en' ? root.dataset.titleEn : root.dataset.titleId) ?? document.title;
+    languageButtons?.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.setLanguage === language));
+    });
+  }
+
+  function setTheme(theme: 'light' | 'dark') {
+    root.dataset.theme = theme;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f4f7fc' : '#0b1018');
+  }
+
+  setLanguage(root.lang === 'en' ? 'en' : 'id');
+  setTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
+
+  languageButtons?.forEach((button) => button.addEventListener('click', () => {
+    const language = button.dataset.setLanguage === 'en' ? 'en' : 'id';
+    setLanguage(language);
+    try { localStorage.setItem('lang', language); } catch {}
+  }));
+
+  preferences?.querySelector('.theme-toggle')?.addEventListener('click', () => {
+    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    setTheme(theme);
+    try { localStorage.setItem('portfolio_theme', theme); } catch {}
+  });
+
+  if (preferences) preferences.hidden = false;
+</script>

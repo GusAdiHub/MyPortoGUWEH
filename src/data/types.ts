@@ -37,7 +37,7 @@ export interface Project {
   slug: string;
   title: string;
   featured: boolean;
-  category: string;
+  category: { id: string; en: string };
   status: ProjectStatus;
   summary: {
     id: string;

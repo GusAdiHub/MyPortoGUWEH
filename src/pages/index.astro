@@ -1,29 +1,19 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import Navbar from '../components/Navbar.astro';
 import Hero from '../components/Hero.astro';
-import Projects from '../components/Projects.astro';
-import TechStack from '../components/TechStack.astro';
-import About from '../components/About.astro';
-import GitHubActivity from '../components/GitHubActivity.astro';
-import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
+import { portfolioPaths } from '../data/navigation';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { hero, ...legacySections } = portfolioPaths;
 ---
 
-<BaseLayout
-  title="Gus Adi — Software Developer & Informatics Student"
-  description="Personal developer portfolio of Gus Adi. Informatics student and software developer building web, backend, and applied systems."
->
-  <Navbar />
-
-  <main class="flex-1 w-full">
-    <Hero />
-    <Projects />
-    <TechStack />
-    <About />
-    <GitHubActivity />
-    <Contact />
-  </main>
-
-  <Footer />
+<BaseLayout activeSection="hero">
+  <script is:inline define:vars={{ legacySections }}>
+    function followLegacyLink() {
+      const section = location.hash.slice(1);
+      if (Object.hasOwn(legacySections, section)) location.replace(legacySections[section]);
+    }
+    followLegacyLink();
+    window.addEventListener('hashchange', followLegacyLink);
+  </script>
+  <Hero />
 </BaseLayout>

@@ -7,8 +7,8 @@ export const profile: Profile = {
     en: 'Informatics Student & Software Developer',
   },
   headline: {
-    id: 'Membangun aplikasi web, backend, dan sistem terapan yang terstruktur dan reliabel.',
-    en: 'Building structured and reliable web applications, backends, and applied systems.',
+    id: 'Saya membangun aplikasi web dan backend, dengan minat pada pemrosesan teks dan integrasi sistem.',
+    en: 'I build web applications and backends, with an interest in text processing and system integration.',
   },
   bio: {
     id: [
@@ -40,17 +40,23 @@ export const profile: Profile = {
     en: null,
   },
   availabilityStatus: {
-    id: 'TERSEDIA UNTUK KOLABORASI & MAGANG',
-    en: 'AVAILABLE FOR COLLABORATION & INTERNSHIP',
+    id: 'Terbuka untuk magang & kolaborasi',
+    en: 'Open to internships & collaboration',
   },
 };
+
+const configuredUsername = import.meta.env.PUBLIC_GITHUB_USERNAME?.trim();
+export const githubUsername = configuredUsername && /^[a-z\d](?:[a-z\d-]{0,38})$/i.test(configuredUsername)
+  ? configuredUsername
+  : profile.githubUsername;
+export const githubUrl = `https://github.com/${githubUsername}`;
 
 export const projects: Project[] = [
   {
     slug: 'plagiarism-checker',
     title: 'Plagiarism Checker',
     featured: true,
-    category: 'System / Text Processing',
+    category: { id: 'Pemrosesan teks', en: 'Text processing' },
     status: 'in-progress',
     summary: {
       id: 'Aplikasi pendeteksi kemiripan dokumen berbasis algoritma pemrosesan teks untuk mendeteksi indikasi plagiarisme.',
@@ -76,7 +82,7 @@ export const projects: Project[] = [
     slug: 'sakuku',
     title: 'SakuKu',
     featured: false,
-    category: 'Application / Finance',
+    category: { id: 'Keuangan pribadi', en: 'Personal finance' },
     status: 'in-progress',
     summary: {
       id: 'Aplikasi pencatatan dan pengelolaan keuangan personal yang dirancang untuk pelacakan transaksi harian secara cepat.',
@@ -103,7 +109,7 @@ export const projects: Project[] = [
 export const techCategories: TechCategory[] = [
   {
     key: 'languages',
-    title: { id: 'Languages', en: 'Languages' },
+    title: { id: 'Bahasa pemrograman', en: 'Languages' },
     items: [
       { name: 'TypeScript', level: 'core' },
       { name: 'JavaScript', level: 'core' },
@@ -122,7 +128,7 @@ export const techCategories: TechCategory[] = [
   },
   {
     key: 'backend',
-    title: { id: 'Backend & Processing', en: 'Backend & Processing' },
+    title: { id: 'Backend & pemrosesan data', en: 'Backend & Processing' },
     items: [
       { name: 'Node.js', level: 'core' },
       { name: 'REST API', level: 'exploring' },
@@ -131,7 +137,7 @@ export const techCategories: TechCategory[] = [
   },
   {
     key: 'database',
-    title: { id: 'Database', en: 'Database' },
+    title: { id: 'Basis data', en: 'Database' },
     items: [
       { name: 'Relational DB (SQL)', level: 'exploring' },
       { name: 'Local Storage / JSON', level: 'core' },
@@ -139,7 +145,7 @@ export const techCategories: TechCategory[] = [
   },
   {
     key: 'tools',
-    title: { id: 'Tools & Environment', en: 'Tools & Environment' },
+    title: { id: 'Alat pengembangan', en: 'Tools & Environment' },
     items: [
       { name: 'Git & GitHub', level: 'core' },
       { name: 'VS Code', level: 'core' },
