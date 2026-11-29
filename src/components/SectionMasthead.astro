@@ -1,4 +1,5 @@
 ---
+import GalaxyMotion from './GalaxyMotion.astro';
 import Localized from './Localized.astro';
 import type { Locale } from '../data/types';
 
@@ -14,6 +15,7 @@ const { headingId, title, intro } = Astro.props;
 <header class="section-banner">
   <div class="section-banner-scene" aria-hidden="true">
     <div class="section-banner-orbit"></div>
+    <GalaxyMotion />
   </div>
   <div class="section-banner-copy">
     <h1 class="section-title" id={headingId}><Localized text={title} /></h1>

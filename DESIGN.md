@@ -29,14 +29,14 @@ Token komponen dan breakpoint dikelola di `src/styles/global.css`.
 - Hero menampilkan nama, peran, pengantar singkat, dan tombol menuju proyek atau kontak. Panel `profile.ts` meringkas fokus dan menyediakan tautan GitHub. Kartu eksplorasi di bawah hero mengarah ke proyek, keahlian, dan GitHub.
 - Kartu studi kasus berukuran sama pada tata letak dua dan tiga kolom. Pada layar sempit, kartu disusun dalam satu kolom dengan tinggi sesuai isi. Judul Alur utama, judul Rincian studi kasus, dan label rincian yang tersedia sejajar pada tata letak beberapa kolom. Alur utama dan rincian studi kasus terlihat sejak halaman dibuka. Pembaca dapat melipat rincian dengan elemen HTML `details`.
 - Kartu menggunakan screenshot asli jika aset tersedia. Ilustrasi CSS mendampingi proyek yang belum memiliki screenshot.
-- Profil memuat pendidikan dan kartu fokus belajar. Keahlian dikelompokkan menurut kategori dan memuat contoh penerapan yang terhubung ke studi kasus. Chip bergaris putus-putus disertai legenda untuk teknologi yang sedang dipelajari.
+- Profil menampilkan foto setengah badan di samping biodata, pengalaman, dan pendidikan. Di layar sempit, foto berada di atas biodata. Kartu fokus belajar muncul di bawahnya. Keahlian dikelompokkan menurut kategori dan memuat contoh penerapan yang terhubung ke studi kasus. Chip bergaris putus-putus disertai legenda untuk teknologi yang sedang dipelajari.
 - GitHub menampilkan statistik, kalender, dan repositori publik yang baru diperbarui jika data tersedia. Tautan profil tetap terlihat saat pemuatan dan kegagalan. Kontak punya topik percakapan dengan subjek email yang terisi sesuai bahasa.
 
 ## Visual galaksi dan gerak
 
 - `public/galaxy-hero.webp` adalah ilustrasi galaksi dekoratif dari imagegen bawaan. Aset yang sama dipakai pada Beranda, judul tiap halaman, dan ilustrasi proyek untuk menghemat unduhan.
 - Judul Proyek, Profil, Keahlian, GitHub, dan Kontak memakai komponen `SectionMasthead.astro`. Warna nebula masing-masing halaman diteruskan sebagai aksen lembut pada panel isinya.
-- Hero memadukan satu gambar dengan bintang dan dua jalur orbit berbasis CSS. Gerak masuk hero, gerak orbit, dan interaksi kartu memakai CSS. Konten utama dapat dibaca dengan animasi dimatikan.
+- Hero memadukan gambar dan jalur orbit CSS dengan planet bercincin, satelit, dan partikel 3D dari Three.js. Header baru memuat modul 3D saat masuk viewport. Gerak partikel berhenti saat header keluar dari viewport atau tab tersembunyi. Latar CSS tetap tersedia saat WebGL2 tidak tersedia dan saat reduced motion aktif.
 
 ### Prompt imagegen
 

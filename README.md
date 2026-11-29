@@ -10,6 +10,7 @@ Personal developer portfolio built with **Astro 5**, **TypeScript**, **Tailwind 
 - **Language:** TypeScript (strict)
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) + CSS Custom Properties
 - **Icons:** `lucide-astro`
+- **Galaxy motion:** Three.js, loaded on demand for visible galaxy headers
 - **Deployment Target:** Vercel (Static Output)
 
 ---

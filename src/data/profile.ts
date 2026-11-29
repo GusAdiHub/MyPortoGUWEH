@@ -51,8 +51,8 @@ export const profile: Profile = {
     en: null,
   },
   availabilityStatus: {
-    id: 'Terbuka untuk magang & kolaborasi',
-    en: 'Open to internships & collaboration',
+    id: 'Sedang magang sebagai Web Developer',
+    en: 'Currently a Web Developer Intern',
   },
 };
 
@@ -214,16 +214,27 @@ export const techCategories: TechCategory[] = [
 
 export const experiences: ExperienceItem[] = [
   {
+    startDate: '2026-08-03',
+    period: 'PRESENT',
+    type: 'EXPERIENCE',
+    role: {
+      id: 'Magang Web Developer',
+      en: 'Web Developer Intern',
+    },
+    institution: 'CV. Maximum Inovasi Solusi',
+  },
+  {
+    startDate: '2024',
     period: 'PRESENT',
     type: 'EDUCATION',
     role: {
       id: 'Mahasiswa S1 Informatika',
       en: 'Undergraduate Informatics Student',
     },
-    institution: 'Indonesia',
+    institution: 'Institut Bisnis dan Teknologi Indonesia (INSTIKI)',
     description: {
-      id: 'Fokus pada rekayasa perangkat lunak, algoritma pemrosesan teks, serta pengembangan aplikasi web dan sistem terapan.',
-      en: 'Focusing on software engineering, text processing algorithms, and web/applied system development.',
+      id: 'Fokus studi pada manajemen data dan teknologi.',
+      en: 'Focus on data management and technology.',
     },
   },
 ];

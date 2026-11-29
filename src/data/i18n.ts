@@ -82,7 +82,7 @@ export const translations = {
       demo: 'Demo',
       status: { completed: 'Completed', 'in-progress': 'In development', archived: 'Archived' },
     },
-    about: { title: 'About Me', education: 'Education', experience: 'Experience', organization: 'Organizations', current: 'Current', focus: 'Learning Focus' },
+    about: { title: 'About Me', education: 'Education', experience: 'Experience', organization: 'Organizations', current: 'Present', focus: 'Learning Focus' },
     stack: { title: 'Skills & Technology', exploring: 'Currently learning', applied: 'Technology in Projects' },
     github: {
       title: 'GitHub Activity',

@@ -425,6 +425,14 @@ section[id], main[id] { scroll-margin-block-start: 1.5rem; }
 .button-primary { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
 .button-primary:hover { border-color: var(--accent-strong); background: var(--accent-strong); }
 
+.galaxy-motion {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 .hero-art {
   position: absolute;
   inset: -.5rem calc(var(--gutter) * -.65) .25rem 34%;
@@ -772,7 +780,9 @@ section[id], main[id] { scroll-margin-block-start: 1.5rem; }
 .case-study dd { margin: .2rem 0 0; color: var(--muted); }
 .project-links { margin-top: 1rem; }
 
-.about-copy { max-width: 48ch; color: var(--muted); }
+.about-grid { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2rem); }
+.about-portrait { display: block; width: min(100%, 17rem); height: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.about-copy { max-width: 60ch; color: var(--muted); }
 .about-copy p { margin: 0 0 .8rem; }
 .experience-list { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
 .experience-card { display: flex; gap: .9rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
@@ -781,6 +791,7 @@ section[id], main[id] { scroll-margin-block-start: 1.5rem; }
 .experience-card p { margin: 0; color: var(--muted); }
 .experience-card .section-kicker { color: var(--accent); }
 .experience-card .experience-meta { margin: .1rem 0 .55rem; color: var(--soft); font-size: .875rem; }
+.experience-card .experience-meta:last-child { margin-bottom: 0; }
 
 .stack-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--line); }
 .stack-cell { padding: 1.1rem; background: var(--surface); }
@@ -930,6 +941,7 @@ section[id], main[id] { scroll-margin-block-start: 1.5rem; }
   .hero-orbit { top: 30%; }
   .terminal { justify-self: start; max-width: 100%; margin-top: 3.25rem; }
   .project-grid, .about-grid, .content-grid { grid-template-columns: 1fr; }
+  .about-portrait { width: min(100%, 14rem); }
   .project-grid { grid-auto-rows: auto; }
   .project-grid [data-project-align] { margin-block-end: 0; }
   .stack-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

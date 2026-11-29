@@ -1,34 +1,53 @@
 ---
-import { GraduationCap, Layers3, Server, Workflow } from 'lucide-astro';
+import { BriefcaseBusiness, GraduationCap, Layers3, Server, UsersRound, Workflow } from 'lucide-astro';
 import Localized from './Localized.astro';
 import SectionMasthead from './SectionMasthead.astro';
 import { experiences, profile } from '../data/profile';
 import { translations as t } from '../data/i18n';
+import type { Locale } from '../data/types';
 
 const focusIcons = [Layers3, Server, Workflow];
 const labels = { EDUCATION: 'education', EXPERIENCE: 'experience', ORGANIZATION: 'organization' } as const;
+const experienceIcons = { EDUCATION: GraduationCap, EXPERIENCE: BriefcaseBusiness, ORGANIZATION: UsersRound };
+const dateOptions = { dateStyle: 'long', timeZone: 'UTC' } as const;
+const dateFormatters = {
+  id: new Intl.DateTimeFormat('id-ID', dateOptions),
+  en: new Intl.DateTimeFormat('en-US', dateOptions),
+};
+
+function formatStartDate(startDate: string, locale: Locale) {
+  return startDate.length === 4 ? startDate : dateFormatters[locale].format(new Date(startDate));
+}
 ---
 <section id="about" class="section" aria-labelledby="about-title" tabindex="-1">
   <SectionMasthead headingId="about-title" title={{ id: t.id.about.title, en: t.en.about.title }} intro={profile.role} />
   <div class="about-grid">
-    <div class="about-copy">
-      {profile.bio.id.map((paragraph, index) => <p><Localized text={{ id: paragraph, en: profile.bio.en[index] }} /></p>)}
+    <img class="about-portrait" src="/gus-adi-profile.webp" alt={profile.name} width="640" height="876" decoding="async" />
+    <div class="about-details">
+      <div class="about-copy">
+        {profile.bio.id.map((paragraph, index) => <p><Localized text={{ id: paragraph, en: profile.bio.en[index] }} /></p>)}
+      </div>
+      {experiences.length > 0 && (
+        <ul class="experience-list">
+          {experiences.map(({ type, startDate, period, role, institution, description }) => {
+            const Icon = experienceIcons[type];
+            return (
+              <li class="experience-card">
+                <span class="section-icon"><Icon size={21} aria-hidden="true" /></span>
+                <div>
+                  <p class="section-kicker"><Localized text={{ id: t.id.about[labels[type]], en: t.en.about[labels[type]] }} /></p>
+                  <h2><Localized text={role} /></h2>
+                  <p class="experience-meta">
+                    {institution} · <time datetime={startDate}><Localized text={{ id: formatStartDate(startDate, 'id'), en: formatStartDate(startDate, 'en') }} /></time> – {period === 'PRESENT' ? <Localized text={{ id: t.id.about.current, en: t.en.about.current }} /> : period}
+                  </p>
+                  {description && <p><Localized text={description} /></p>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </div>
-    {experiences.length > 0 && (
-      <ul class="experience-list">
-        {experiences.map(({ type, period, role, institution, description }) => (
-          <li class="experience-card">
-            <span class="section-icon"><GraduationCap size={21} aria-hidden="true" /></span>
-            <div>
-              <p class="section-kicker"><Localized text={{ id: t.id.about[labels[type]], en: t.en.about[labels[type]] }} /></p>
-              <h2><Localized text={role} /></h2>
-              <p class="experience-meta">{institution} · {period === 'PRESENT' ? <Localized text={{ id: t.id.about.current, en: t.en.about.current }} /> : period}</p>
-              <p><Localized text={description} /></p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    )}
   </div>
   {profile.currentlyExploring.length > 0 && (
     <section class="content-block" aria-labelledby="focus-title">

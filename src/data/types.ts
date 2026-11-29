@@ -77,6 +77,7 @@ export interface TechCategory {
 }
 
 export interface ExperienceItem {
+  startDate: string;
   period: string;
   type: 'EDUCATION' | 'EXPERIENCE' | 'ORGANIZATION';
   role: {
@@ -84,7 +85,7 @@ export interface ExperienceItem {
     en: string;
   };
   institution: string;
-  description: {
+  description?: {
     id: string;
     en: string;
   };

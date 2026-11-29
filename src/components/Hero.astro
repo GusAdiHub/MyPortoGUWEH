@@ -1,5 +1,6 @@
 ---
 import { CodeXml, Download, Mail, Terminal } from 'lucide-astro';
+import GalaxyMotion from './GalaxyMotion.astro';
 import Localized from './Localized.astro';
 import { portfolioPaths } from '../data/navigation';
 import { githubUrl, githubUsername, profile } from '../data/profile';
@@ -27,6 +28,7 @@ const cvLinks = (['id', 'en'] as const).filter((locale) => profile.cvUrl[locale]
     <div class="hero-stars"></div>
     <div class="hero-orbit hero-orbit-outer"><span></span></div>
     <div class="hero-orbit hero-orbit-inner"><span></span></div>
+    <GalaxyMotion variant="hero" />
   </div>
   <div class="terminal">
     <div class="terminal-top"><Terminal size={16} aria-hidden="true" /> <span>profile.ts</span><span class="terminal-dots" aria-hidden="true">···</span></div>
