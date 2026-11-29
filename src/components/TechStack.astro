@@ -1,6 +1,7 @@
 ---
 import { FolderCode } from 'lucide-astro';
 import Localized from './Localized.astro';
+import SectionMasthead from './SectionMasthead.astro';
 import { portfolioPaths } from '../data/navigation';
 import { projects, techCategories } from '../data/profile';
 import { translations as t } from '../data/i18n';
@@ -8,7 +9,7 @@ import { translations as t } from '../data/i18n';
 const exploring = { id: t.id.stack.exploring, en: t.en.stack.exploring };
 ---
 <section id="stack" class="section" aria-labelledby="stack-title" tabindex="-1">
-  <h1 class="section-title" id="stack-title"><Localized text={{ id: t.id.stack.title, en: t.en.stack.title }} /></h1>
+  <SectionMasthead headingId="stack-title" title={{ id: t.id.stack.title, en: t.en.stack.title }} />
   <div class="stack-content">
     <div class="stack-grid">
       {techCategories.map(({ title, items }) => (
@@ -29,7 +30,7 @@ const exploring = { id: t.id.stack.exploring, en: t.en.stack.exploring };
   {projects.length > 0 && (
     <section class="content-block" aria-labelledby="applied-title">
       <h2 class="content-title" id="applied-title"><Localized text={{ id: t.id.stack.applied, en: t.en.stack.applied }} /></h2>
-      <div class="content-grid content-grid-two">
+      <div class:list={['content-grid', projects.length === 2 && 'content-grid-two']}>
         {projects.map(({ title, category, slug, techStack }) => (
           <article class="content-card">
             <span class="section-icon"><FolderCode size={21} aria-hidden="true" /></span>

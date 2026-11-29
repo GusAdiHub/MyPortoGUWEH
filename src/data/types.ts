@@ -38,7 +38,7 @@ export interface Project {
   title: string;
   featured: boolean;
   category: { id: string; en: string };
-  status: ProjectStatus;
+  status?: ProjectStatus;
   summary: {
     id: string;
     en: string;
@@ -68,7 +68,7 @@ export interface TechItem {
 }
 
 export interface TechCategory {
-  key: 'languages' | 'frontend' | 'backend' | 'database' | 'tools';
+  key: 'languages' | 'frontend' | 'backend' | 'database' | 'tools' | 'infrastructure';
   title: {
     id: string;
     en: string;

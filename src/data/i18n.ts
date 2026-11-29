@@ -14,7 +14,7 @@ export const translations = {
     },
     projects: {
       title: 'Proyek Pilihan',
-      intro: 'Studi kasus pengembangan aplikasi untuk pemrosesan teks dan pencatatan keuangan pribadi.',
+      intro: 'Studi kasus pengembangan aplikasi untuk pemrosesan teks, pencatatan keuangan pribadi, dan riset sentimen.',
       workflow: 'Alur utama',
       featured: 'Proyek utama',
       details: 'Rincian studi kasus',
@@ -71,7 +71,7 @@ export const translations = {
     },
     projects: {
       title: 'Selected Projects',
-      intro: 'Application development case studies in text processing and personal finance.',
+      intro: 'Application development case studies in text processing, personal finance, and sentiment research.',
       workflow: 'Core workflow',
       featured: 'Featured project',
       details: 'Case study details',

@@ -1,6 +1,7 @@
 ---
 import { BriefcaseBusiness, Download, Github, Linkedin, Mail, MessagesSquare, UsersRound } from 'lucide-astro';
 import Localized from './Localized.astro';
+import SectionMasthead from './SectionMasthead.astro';
 import { profile, githubUrl } from '../data/profile';
 import { translations as t } from '../data/i18n';
 
@@ -13,20 +14,20 @@ const topics = [
 ] as const;
 ---
 <section id="contact" class="section" aria-labelledby="contact-title" tabindex="-1">
-  <div class="contact-panel">
-    <div>
-      <h1 class="section-title" id="contact-title"><Localized text={{ id: t.id.contact.title, en: t.en.contact.title }} /></h1>
-      <p><Localized text={{ id: t.id.contact.intro, en: t.en.contact.intro }} /></p>
-    </div>
-    <div class="contact-actions">
+  <SectionMasthead
+    headingId="contact-title"
+    title={{ id: t.id.contact.title, en: t.en.contact.title }}
+    intro={{ id: t.id.contact.intro, en: t.en.contact.intro }}
+  >
+    <Fragment slot="actions">
       <a class="button button-primary" href={`mailto:${profile.email}`}><Mail size={18} aria-hidden="true" /><span>{profile.email}</span></a>
       <a class="button" href={githubUrl}><Github size={18} aria-hidden="true" />GitHub</a>
       {profile.linkedinUrl && <a class="button" href={profile.linkedinUrl}><Linkedin size={18} aria-hidden="true" />LinkedIn</a>}
       {cvLinks.map((locale) => (
         <a class="button" data-locale={locale} href={profile.cvUrl[locale]} download><Download size={18} aria-hidden="true" />{t[locale].hero.cv}</a>
       ))}
-    </div>
-  </div>
+    </Fragment>
+  </SectionMasthead>
   <section class="content-block" aria-labelledby="contact-topics">
     <h2 class="content-title" id="contact-topics"><Localized text={{ id: t.id.contact.topicsTitle, en: t.en.contact.topicsTitle }} /></h2>
     <div class="content-grid">

@@ -1,16 +1,16 @@
 ---
 import { BookOpen, Github } from 'lucide-astro';
 import Localized from './Localized.astro';
+import SectionMasthead from './SectionMasthead.astro';
 import { githubUrl, githubUsername } from '../data/profile';
 import { translations as t } from '../data/i18n';
 
 const stats = ['repos', 'followers'] as const;
 ---
 <section id="github" class="section" aria-labelledby="github-title" tabindex="-1" data-github-user={githubUsername}>
-  <div class="section-heading">
-    <h1 class="section-title" id="github-title"><Localized text={{ id: t.id.github.title, en: t.en.github.title }} /></h1>
-    <a class="button" href={githubUrl}><Github size={18} aria-hidden="true" />@{githubUsername}</a>
-  </div>
+  <SectionMasthead headingId="github-title" title={{ id: t.id.github.title, en: t.en.github.title }}>
+    <a slot="actions" class="button" href={githubUrl}><Github size={18} aria-hidden="true" />@{githubUsername}</a>
+  </SectionMasthead>
   <div class="github-panel">
     <p data-github-status role="status"><Localized text={{ id: t.id.github.unavailable, en: t.en.github.unavailable }} /></p>
     <template data-github-loading><Localized text={{ id: t.id.github.loading, en: t.en.github.loading }} /></template>

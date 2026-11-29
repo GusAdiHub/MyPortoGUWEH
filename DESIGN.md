@@ -16,7 +16,7 @@ Token komponen dan breakpoint dikelola di `src/styles/global.css`.
 
 ## Navigasi dan preferensi
 
-- Sidebar desktop berawal tertutup dan menyisakan rail ringkas. Tombol Menu membuka enam tombol terpisah di sepanjang busur. Sepasang garis orbit tipis mengikuti sisi dalam lengkungan tombol. Bentuk kapsul dan jarak vertikal yang merata membantu keenam tujuan terbaca sebagai satu kelompok. Busur desktop memakai setengah kiri viewport. Tombol radial mengambang di atas blur lokal di area tersebut. Gradasi elips melembutkan tepian blur di sepanjang bulan sabit. Konten di luar area tersebut tetap tajam, dapat diklik, dan dapat digulir.
+- Saat radial tertutup, rail desktop menampilkan label halaman aktif dan ornamen orbit. Keduanya memudar saat radial dibuka. Pilihan halaman berada di satu daftar radial. Tombol Menu membuka enam tombol terpisah di sepanjang busur. Sepasang garis orbit tipis mengikuti sisi dalam lengkungan tombol. Bentuk kapsul dan jarak vertikal yang merata membantu keenam tujuan terbaca sebagai satu kelompok. Busur desktop memakai setengah kiri viewport. Tombol radial mengambang di atas blur lokal di area tersebut. Gradasi elips melembutkan tepian blur di sepanjang bulan sabit. Konten di luar area tersebut tetap tajam, dapat diklik, dan dapat digulir.
 - Pada lebar hingga `55rem` atau tinggi hingga `28rem`, tombol Menu berada di bawah layar dan tujuan terbuka dalam bentuk kipas. Kipas memakai setengah bagian bawah viewport dengan orbit elips. Pada layar yang sangat pendek, area minimum menjaga jarak antartombol. Menu menutup dari tombol yang sama, saat tujuan dipilih, saat pengguna menekan Escape, atau saat pengguna mengklik di luarnya.
 - Tautan navigasi tetap tersedia saat JavaScript tidak berjalan. Pada layar kecil, tautan tampil sebagai daftar biasa. Preferensi bahasa dan tema memakai pilihan lokal yang valid jika tersedia.
 - Saat menu dibuka, tautan bergeser sedikit dari pusat ke posisi orbit secara bergiliran. Saat ditutup, tautan langsung keluar dari urutan fokus sambil panel memudar.
@@ -27,14 +27,15 @@ Token komponen dan breakpoint dikelola di `src/styles/global.css`.
 
 - Konten dipusatkan dengan lebar maksimum yang konsisten. Setiap halaman menampilkan judul di atas isi utama.
 - Hero menampilkan nama, peran, pengantar singkat, dan tombol menuju proyek atau kontak. Panel `profile.ts` meringkas fokus dan menyediakan tautan GitHub. Kartu eksplorasi di bawah hero mengarah ke proyek, keahlian, dan GitHub.
-- Studi kasus ditampilkan dalam dua kolom, dengan ruang lebih untuk proyek utama pada desktop lebar. Pada layar sempit, kartu disusun dalam satu kolom. Alur utama dan rincian studi kasus terlihat sejak halaman dibuka. Pembaca dapat melipat rincian dengan elemen HTML `details`.
+- Kartu studi kasus berukuran sama pada tata letak dua dan tiga kolom. Pada layar sempit, kartu disusun dalam satu kolom dengan tinggi sesuai isi. Judul Alur utama, judul Rincian studi kasus, dan label rincian yang tersedia sejajar pada tata letak beberapa kolom. Alur utama dan rincian studi kasus terlihat sejak halaman dibuka. Pembaca dapat melipat rincian dengan elemen HTML `details`.
 - Kartu menggunakan screenshot asli jika aset tersedia. Ilustrasi CSS mendampingi proyek yang belum memiliki screenshot.
 - Profil memuat pendidikan dan kartu fokus belajar. Keahlian dikelompokkan menurut kategori dan memuat contoh penerapan yang terhubung ke studi kasus. Chip bergaris putus-putus disertai legenda untuk teknologi yang sedang dipelajari.
 - GitHub menampilkan statistik, kalender, dan repositori publik yang baru diperbarui jika data tersedia. Tautan profil tetap terlihat saat pemuatan dan kegagalan. Kontak punya topik percakapan dengan subjek email yang terisi sesuai bahasa.
 
 ## Visual galaksi dan gerak
 
-- `public/galaxy-hero.webp` adalah ilustrasi galaksi dekoratif dari imagegen bawaan. Gambar digunakan ulang pada ilustrasi proyek untuk menghemat unduhan.
+- `public/galaxy-hero.webp` adalah ilustrasi galaksi dekoratif dari imagegen bawaan. Aset yang sama dipakai pada Beranda, judul tiap halaman, dan ilustrasi proyek untuk menghemat unduhan.
+- Judul Proyek, Profil, Keahlian, GitHub, dan Kontak memakai komponen `SectionMasthead.astro`. Warna nebula masing-masing halaman diteruskan sebagai aksen lembut pada panel isinya.
 - Hero memadukan satu gambar dengan bintang dan dua jalur orbit berbasis CSS. Gerak masuk hero, gerak orbit, dan interaksi kartu memakai CSS. Konten utama dapat dibaca dengan animasi dimatikan.
 
 ### Prompt imagegen

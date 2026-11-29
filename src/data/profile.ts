@@ -125,6 +125,32 @@ export const projects: Project[] = [
     repoUrl: null, // TODO: konfirmasi URL repo dari pemilik
     demoUrl: null,
   },
+  {
+    slug: 'analisis-sentimen',
+    title: 'SentiTik LLM',
+    featured: false,
+    category: { id: 'Riset · Analisis sentimen', en: 'Research · Sentiment analysis' },
+    summary: {
+      id: 'Aplikasi pendukung skripsi untuk menganalisis sentimen komentar publik TikTok dengan model bahasa besar (LLM).',
+      en: 'A thesis research tool that uses large language models (LLMs) to analyze sentiment in public TikTok comments.',
+    },
+    problem: {
+      id: 'Riset sentimen membutuhkan alur yang menyimpan teks komentar asli dan bisa diulang untuk membandingkan hasil antar model.',
+      en: 'Sentiment research needs a repeatable workflow that preserves original comments and supports comparisons across models.',
+    },
+    solution: {
+      id: 'Praproses mempertahankan emoji, negasi, dan slang yang memengaruhi sentimen. Model mengklasifikasikan komentar ke empat label, lalu hasilnya dapat dievaluasi terhadap anotasi manual dan diekspor sebagai CSV atau JSON.',
+      en: 'Preprocessing preserves sentiment-bearing emoji, negation, and slang. The model classifies comments into four labels, and the results can be evaluated against manual annotations and exported as CSV or JSON.',
+    },
+    techStack: ['Python', 'FastAPI', 'React', '9Router'],
+    workflow: [
+      { id: 'Kumpulkan komentar publik', en: 'Collect public comments' },
+      { id: 'Praproses teks', en: 'Preprocess text' },
+      { id: 'Klasifikasi dan evaluasi', en: 'Classify and evaluate' },
+    ],
+    repoUrl: 'https://github.com/GusAdiHub/Analisis-Sentimen',
+    demoUrl: null,
+  },
 ];
 
 export const techCategories: TechCategory[] = [
@@ -136,6 +162,7 @@ export const techCategories: TechCategory[] = [
       { name: 'JavaScript', level: 'core' },
       { name: 'Python', level: 'core' },
       { name: 'SQL', level: 'exploring' },
+      { name: 'PHP', level: 'exploring' },
     ],
   },
   {
@@ -143,6 +170,7 @@ export const techCategories: TechCategory[] = [
     title: { id: 'Frontend', en: 'Frontend' },
     items: [
       { name: 'Astro', level: 'core' },
+      { name: 'Next.js', level: 'core' },
       { name: 'HTML5 & CSS3', level: 'core' },
       { name: 'Tailwind CSS', level: 'core' },
     ],
@@ -152,6 +180,7 @@ export const techCategories: TechCategory[] = [
     title: { id: 'Backend & pemrosesan data', en: 'Backend & Processing' },
     items: [
       { name: 'Node.js', level: 'core' },
+      { name: 'FastAPI (Python)', level: 'core' },
       { name: 'REST API', level: 'exploring' },
       { name: 'Text Mining / NLP', level: 'exploring' },
     ],
@@ -172,6 +201,13 @@ export const techCategories: TechCategory[] = [
       { name: 'VS Code', level: 'core' },
       { name: 'Vercel', level: 'core' },
       { name: 'Linux / CLI', level: 'exploring' },
+    ],
+  },
+  {
+    key: 'infrastructure',
+    title: { id: 'Infrastruktur & Self-hosting', en: 'Infrastructure & Self-hosting' },
+    items: [
+      { name: 'Proxmox VE', level: 'core' },
     ],
   },
 ];

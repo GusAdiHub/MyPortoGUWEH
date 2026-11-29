@@ -1,6 +1,7 @@
 ---
 import { GraduationCap, Layers3, Server, Workflow } from 'lucide-astro';
 import Localized from './Localized.astro';
+import SectionMasthead from './SectionMasthead.astro';
 import { experiences, profile } from '../data/profile';
 import { translations as t } from '../data/i18n';
 
@@ -8,7 +9,7 @@ const focusIcons = [Layers3, Server, Workflow];
 const labels = { EDUCATION: 'education', EXPERIENCE: 'experience', ORGANIZATION: 'organization' } as const;
 ---
 <section id="about" class="section" aria-labelledby="about-title" tabindex="-1">
-  <h1 class="section-title" id="about-title"><Localized text={{ id: t.id.about.title, en: t.en.about.title }} /></h1>
+  <SectionMasthead headingId="about-title" title={{ id: t.id.about.title, en: t.en.about.title }} intro={profile.role} />
   <div class="about-grid">
     <div class="about-copy">
       {profile.bio.id.map((paragraph, index) => <p><Localized text={{ id: paragraph, en: profile.bio.en[index] }} /></p>)}

@@ -1,0 +1,23 @@
+---
+import Localized from './Localized.astro';
+import type { Locale } from '../data/types';
+
+interface Props {
+  headingId: string;
+  title: Record<Locale, string>;
+  intro?: Record<Locale, string>;
+}
+
+const { headingId, title, intro } = Astro.props;
+---
+
+<header class="section-banner">
+  <div class="section-banner-scene" aria-hidden="true">
+    <div class="section-banner-orbit"></div>
+  </div>
+  <div class="section-banner-copy">
+    <h1 class="section-title" id={headingId}><Localized text={title} /></h1>
+    {intro && <p><Localized text={intro} /></p>}
+    {Astro.slots.has('actions') && <div class="section-banner-actions"><slot name="actions" /></div>}
+  </div>
+</header>

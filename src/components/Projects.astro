@@ -1,75 +1,141 @@
 ---
-import { Braces, ChevronDown, FileText, Github, Link, ScanText, Wallet } from 'lucide-astro';
+import { Braces, ChartColumnIncreasing, ChevronDown, FileText, Github, Link, MessageSquareText, ScanText, Wallet } from 'lucide-astro';
 import Localized from './Localized.astro';
+import SectionMasthead from './SectionMasthead.astro';
 import { projects } from '../data/profile';
 import { translations as t } from '../data/i18n';
 
 const orderedProjects = [...projects].sort((a, b) => Number(b.featured) - Number(a.featured));
 const detailKeys = ['problem', 'solution', 'role'] as const;
+
+const projectArt = new Map([
+  ['sakuku', { className: 'project-art-finance', BackIcon: Braces, FrontIcon: Wallet }],
+  ['analisis-sentimen', { className: 'project-art-sentiment', BackIcon: MessageSquareText, FrontIcon: ChartColumnIncreasing }],
+]);
+const defaultArt = { className: '', BackIcon: FileText, FrontIcon: ScanText };
 ---
 
 <section id="projects" class="section" aria-labelledby="projects-title" tabindex="-1">
-  <h1 class="section-title" id="projects-title"><Localized text={{ id: t.id.projects.title, en: t.en.projects.title }} /></h1>
-  <p class="section-intro"><Localized text={{ id: t.id.projects.intro, en: t.en.projects.intro }} /></p>
+  <SectionMasthead
+    headingId="projects-title"
+    title={{ id: t.id.projects.title, en: t.en.projects.title }}
+    intro={{ id: t.id.projects.intro, en: t.en.projects.intro }}
+  />
   <div class="project-grid">
-    {orderedProjects.map((project) => (
-      <article class="project-card" id={project.slug}>
-        {project.image ? (
-          <img class="project-image" src={project.image} alt={project.title} loading="lazy" />
-        ) : (
-          <div class:list={['project-art', project.slug === 'sakuku' && 'project-art-finance']} aria-hidden="true">
-            <div class="art-orbit"></div>
-            <div class="art-tile art-tile-back">
-              {project.slug === 'sakuku' ? <Braces size={30} /> : <FileText size={30} />}
+    {orderedProjects.map((project) => {
+      const { className, BackIcon, FrontIcon } = projectArt.get(project.slug) ?? defaultArt;
+      const { status } = project;
+      const hasWorkflow = !!project.workflow?.length;
+      const hasCaseStudy = detailKeys.some((key) => project[key]);
+      return (
+        <article class="project-card" id={project.slug}>
+          {project.image ? (
+            <img class="project-image" src={project.image} alt={project.title} loading="lazy" />
+          ) : (
+            <div class:list={['project-art', className]} aria-hidden="true">
+              <div class="art-orbit"></div>
+              <div class="art-tile art-tile-back">
+                <BackIcon size={30} />
+              </div>
+              <div class="art-tile art-tile-front">
+                <FrontIcon size={38} stroke-width={1.5} />
+              </div>
             </div>
-            <div class="art-tile art-tile-front">
-              {project.slug === 'sakuku' ? <Wallet size={38} stroke-width={1.5} /> : <ScanText size={38} stroke-width={1.5} />}
+          )}
+          <div class="project-copy">
+            <div class="project-overview" data-project-align={hasWorkflow || hasCaseStudy ? "overview" : undefined}>
+              <div class="project-meta">
+                <span class="project-category"><Localized text={project.category} /></span>
+                {project.featured && <span class="project-featured"><Localized text={{ id: t.id.projects.featured, en: t.en.projects.featured }} /></span>}
+              </div>
+              <h2>{project.title}</h2>
+              <p><Localized text={project.summary} /></p>
+              <ul class="chips">
+                {project.techStack.map((technology) => <li>{technology}</li>)}
+              </ul>
             </div>
+            <div class="project-case-lead" data-project-align={hasCaseStudy ? "case-lead" : undefined}>
+              {project.workflow?.length ? (
+                <div class="project-workflow">
+                  <h3><Localized text={{ id: t.id.projects.workflow, en: t.en.projects.workflow }} /></h3>
+                  <ol role="list">
+                    {project.workflow.map((step, index) => (
+                      <li>
+                        <span class="workflow-step-number" aria-hidden="true">{index + 1}</span>
+                        <span class="workflow-step-label"><Localized text={step} /></span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
+              {status && <p class="project-status"><Localized text={{ id: t.id.projects.status[status], en: t.en.projects.status[status] }} /></p>}
+            </div>
+            {hasCaseStudy && (
+              <details class="case-study" open>
+                <summary><Localized text={{ id: t.id.projects.details, en: t.en.projects.details }} /><ChevronDown size={17} aria-hidden="true" /></summary>
+                <dl>
+                  {detailKeys.map((key) => {
+                    const detail = project[key];
+                    return detail && (
+                      <div data-project-align={`case-${key}`}>
+                        <dt><Localized text={{ id: t.id.projects[key], en: t.en.projects[key] }} /></dt>
+                        <dd><Localized text={detail} /></dd>
+                      </div>
+                    );
+                  })}
+                </dl>
+              </details>
+            )}
+            {(project.repoUrl || project.demoUrl) && (
+              <div class="actions project-links">
+                {project.repoUrl && <a class="button" href={project.repoUrl}><Github size={17} aria-hidden="true" /><Localized text={{ id: t.id.projects.repo, en: t.en.projects.repo }} /></a>}
+                {project.demoUrl && <a class="button" href={project.demoUrl}><Link size={17} aria-hidden="true" /><Localized text={{ id: t.id.projects.demo, en: t.en.projects.demo }} /></a>}
+              </div>
+            )}
           </div>
-        )}
-        <div class="project-copy">
-          <div class="project-meta">
-            <span class="project-category"><Localized text={project.category} /></span>
-            {project.featured && <span class="project-featured"><Localized text={{ id: t.id.projects.featured, en: t.en.projects.featured }} /></span>}
-          </div>
-          <h2>{project.title}</h2>
-          <p><Localized text={project.summary} /></p>
-          <ul class="chips">
-            {project.techStack.map((technology) => <li>{technology}</li>)}
-          </ul>
-          {!!project.workflow?.length && (
-            <div class="project-workflow">
-              <h3><Localized text={{ id: t.id.projects.workflow, en: t.en.projects.workflow }} /></h3>
-              <ol>
-                {project.workflow.map((step) => <li><Localized text={step} /></li>)}
-              </ol>
-            </div>
-          )}
-          <p class="project-status"><Localized text={{ id: t.id.projects.status[project.status], en: t.en.projects.status[project.status] }} /></p>
-          {detailKeys.some((key) => project[key]) && (
-            <details class="case-study" open>
-              <summary><Localized text={{ id: t.id.projects.details, en: t.en.projects.details }} /><ChevronDown size={17} aria-hidden="true" /></summary>
-              <dl>
-                {detailKeys.map((key) => {
-                  const detail = project[key];
-                  return detail && (
-                    <div>
-                      <dt><Localized text={{ id: t.id.projects[key], en: t.en.projects[key] }} /></dt>
-                      <dd><Localized text={detail} /></dd>
-                    </div>
-                  );
-                })}
-              </dl>
-            </details>
-          )}
-          {(project.repoUrl || project.demoUrl) && (
-            <div class="actions project-links">
-              {project.repoUrl && <a class="button" href={project.repoUrl}><Github size={17} aria-hidden="true" /><Localized text={{ id: t.id.projects.repo, en: t.en.projects.repo }} /></a>}
-              {project.demoUrl && <a class="button" href={project.demoUrl}><Link size={17} aria-hidden="true" /><Localized text={{ id: t.id.projects.demo, en: t.en.projects.demo }} /></a>}
-            </div>
-          )}
-        </div>
-      </article>
-    ))}
+        </article>
+      );
+    })}
   </div>
 </section>
+
+<script>
+  const blocks = [...document.querySelectorAll<HTMLElement>('.project-grid [data-project-align]')];
+  const bySection = new Map<string, HTMLElement[]>();
+
+  for (const block of blocks) {
+    const key = block.dataset.projectAlign;
+    if (!key) continue;
+    const group = bySection.get(key);
+    if (group) group.push(block);
+    else bySection.set(key, [block]);
+  }
+
+  const groups = [...bySection.values()].filter((group) => group.length > 1);
+  if (groups.length && 'ResizeObserver' in window) {
+    function alignSections() {
+      const measurements = groups.map((group) => {
+        const heights = group.map((block) => {
+          const details = block.closest('details');
+          return details && !details.open ? null : block.getBoundingClientRect().height;
+        });
+        return { group, heights, tallest: Math.max(...heights.map((height) => height ?? 0)) };
+      });
+
+      // Reserve space after each block so the next section starts at the same height.
+      for (const { group, heights, tallest } of measurements) {
+        group.forEach((block, index) => {
+          const height = heights[index];
+          block.style.setProperty('--project-section-space', `${height === null ? 0 : tallest - height}px`);
+        });
+      }
+    }
+
+    alignSections();
+    const observer = new ResizeObserver(alignSections);
+    groups.flat().forEach((block) => observer.observe(block));
+    document.querySelectorAll('.project-grid .case-study').forEach((details) => {
+      details.addEventListener('toggle', alignSections);
+    });
+  }
+</script>

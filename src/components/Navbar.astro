@@ -18,6 +18,7 @@ const sections = [
   { id: 'contact', icon: Mail, mobileAngle: -6 },
 ] as const;
 const midpoint = (sections.length - 1) / 2;
+const ActiveIcon = sections.find(({ id }) => id === activeSection)?.icon ?? House;
 ---
 
 
@@ -26,6 +27,13 @@ const midpoint = (sections.length - 1) / 2;
     <p id="radial-label" class="sr-only"><Localized text={{ id: t.id.nav.label, en: t.en.nav.label }} /></p>
     <div class="radial-blur" aria-hidden="true"></div>
     <div class="radial-orbit" aria-hidden="true"></div>
+    <div class="rail-decoration" aria-hidden="true">
+      <div class="rail-current">
+        <span class="rail-current-icon"><ActiveIcon size={23} /></span>
+        <span><Localized text={{ id: t.id.nav[activeSection], en: t.en.nav[activeSection] }} /></span>
+      </div>
+      <div class="rail-constellation"></div>
+    </div>
     <button type="button" class="radial-toggle" hidden aria-controls="radial-links" aria-expanded="false">
       <span data-open-label><Orbit size={20} aria-hidden="true" /><Localized text={{ id: t.id.nav.menu, en: t.en.nav.menu }} /></span>
       <span data-close-label hidden><X size={19} aria-hidden="true" /><Localized text={{ id: t.id.nav.close, en: t.en.nav.close }} /></span>
