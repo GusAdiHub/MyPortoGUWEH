@@ -13,12 +13,12 @@ export const profile: Profile = {
   bio: {
     id: [
       'Saya mahasiswa Informatika di INSTIKI dan sedang magang sebagai Web Developer. Lewat proyek, saya belajar bagaimana aplikasi web menerima, mengolah, dan menampilkan data.',
-      'Salah satu proyek yang saya kerjakan adalah SentiTik LLM, aplikasi pendukung riset sentimen komentar TikTok. Di situ saya belajar menyiapkan komentar untuk dianalisis dan membandingkan hasil dari AI dengan penilaian manual.',
+      'Salah satu proyek yang saya kerjakan adalah Nada Komentar, aplikasi pendukung riset sentimen komentar TikTok. Di situ saya belajar menyiapkan komentar untuk dianalisis dan membandingkan hasil dari AI dengan penilaian manual.',
       'Saat mengerjakan fitur, saya sering menggunakan vibe coding. Saya menjelaskan apa yang ingin dibuat, lalu memakai draf kode dari AI sebagai titik awal.',
     ],
     en: [
       'I study Informatics at INSTIKI and am currently a web development intern. Building projects helps me learn how web applications receive, process, and display data.',
-      'One project I’ve worked on is SentiTik LLM, a tool for researching sentiment in TikTok comments. It’s helped me learn how to prepare comments for analysis and compare AI results with manual annotations.',
+      'One project I’ve worked on is Nada Komentar, a tool for researching sentiment in TikTok comments. It’s helped me learn how to prepare comments for analysis and compare AI results with manual annotations.',
       'I often use vibe coding when working on features. I describe what I want to build and use the AI-generated draft as a starting point.',
     ],
   },
@@ -130,7 +130,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'analisis-sentimen',
-    title: 'SentiTik LLM',
+    title: 'Nada Komentar',
     featured: false,
     category: { id: 'Riset · Analisis sentimen', en: 'Research · Sentiment analysis' },
     summary: {
