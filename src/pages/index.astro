@@ -1,21 +1,10 @@
 ---
 import Hero from '../components/Hero.astro';
 import PortfolioExplore from '../components/PortfolioExplore.astro';
-import { portfolioPaths } from '../data/navigation';
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const { hero, ...legacySections } = portfolioPaths;
 ---
 
 <BaseLayout activeSection="hero">
-  <script is:inline define:vars={{ legacySections }}>
-    function followLegacyLink() {
-      const section = location.hash.slice(1);
-      if (Object.hasOwn(legacySections, section)) location.replace(legacySections[section]);
-    }
-    followLegacyLink();
-    window.addEventListener('hashchange', followLegacyLink);
-  </script>
   <Hero />
   <PortfolioExplore />
 </BaseLayout>

@@ -21,6 +21,7 @@ export interface Profile {
   githubUsername: string;
   email: string;
   linkedinUrl: string | null;
+  instagramUrl: string | null;
   cvUrl: {
     id: string | null;
     en: string | null;
@@ -62,18 +63,13 @@ export interface Project {
   image?: string;
 }
 
-export interface TechItem {
-  name: string;
-  level: 'core' | 'exploring';
-}
-
 export interface TechCategory {
   key: 'languages' | 'frontend' | 'backend' | 'database' | 'tools' | 'infrastructure';
   title: {
     id: string;
     en: string;
   };
-  items: TechItem[];
+  items: string[];
 }
 
 export interface ExperienceItem {

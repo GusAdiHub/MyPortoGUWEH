@@ -14,7 +14,7 @@ const destinations = [
   <h2 class="content-title" id="explore-title"><Localized text={{ id: t.id.home.explore, en: t.en.home.explore }} /></h2>
   <div class="content-grid">
     {destinations.map(({ section, Icon }) => (
-      <a class="content-card content-card-link" href={portfolioPaths[section]}>
+      <a class="content-card content-card-link" href={portfolioPaths[section]} data-astro-prefetch="hover">
         <span class="section-icon"><Icon size={21} aria-hidden="true" /></span>
         <h3><Localized text={{ id: t.id.nav[section], en: t.en.nav[section] }} /></h3>
         <p><Localized text={{ id: t.id.home[section], en: t.en.home[section] }} /></p>

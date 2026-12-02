@@ -100,19 +100,25 @@ const defaultArt = { className: '', BackIcon: FileText, FrontIcon: ScanText };
 </section>
 
 <script>
-  const blocks = [...document.querySelectorAll<HTMLElement>('.project-grid [data-project-align]')];
-  const bySection = new Map<string, HTMLElement[]>();
+  let observer: ResizeObserver | undefined;
 
-  for (const block of blocks) {
-    const key = block.dataset.projectAlign;
-    if (!key) continue;
-    const group = bySection.get(key);
-    if (group) group.push(block);
-    else bySection.set(key, [block]);
-  }
+  function initAlignment() {
+    if (observer || !('ResizeObserver' in window)) return;
+    const grid = document.querySelector('.project-grid');
+    if (!grid) return;
 
-  const groups = [...bySection.values()].filter((group) => group.length > 1);
-  if (groups.length && 'ResizeObserver' in window) {
+    const bySection = new Map<string, HTMLElement[]>();
+    for (const block of grid.querySelectorAll<HTMLElement>('[data-project-align]')) {
+      const key = block.dataset.projectAlign;
+      if (!key) continue;
+      const group = bySection.get(key);
+      if (group) group.push(block);
+      else bySection.set(key, [block]);
+    }
+
+    const groups = [...bySection.values()].filter((group) => group.length > 1);
+    if (!groups.length) return;
+
     function alignSections() {
       const measurements = groups.map((group) => {
         const heights = group.map((block) => {
@@ -132,10 +138,18 @@ const defaultArt = { className: '', BackIcon: FileText, FrontIcon: ScanText };
     }
 
     alignSections();
-    const observer = new ResizeObserver(alignSections);
-    groups.flat().forEach((block) => observer.observe(block));
-    document.querySelectorAll('.project-grid .case-study').forEach((details) => {
+    const resize = new ResizeObserver(alignSections);
+    observer = resize;
+    groups.flat().forEach((block) => resize.observe(block));
+    grid.querySelectorAll('.case-study').forEach((details) => {
       details.addEventListener('toggle', alignSections);
     });
   }
+
+  document.addEventListener('astro:before-swap', () => {
+    observer?.disconnect();
+    observer = undefined;
+  });
+  document.addEventListener('astro:page-load', initAlignment);
+  initAlignment();
 </script>

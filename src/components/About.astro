@@ -22,7 +22,7 @@ function formatStartDate(startDate: string, locale: Locale) {
 <section id="about" class="section" aria-labelledby="about-title" tabindex="-1">
   <SectionMasthead headingId="about-title" title={{ id: t.id.about.title, en: t.en.about.title }} intro={profile.role} />
   <div class="about-grid">
-    <img class="about-portrait" src="/gus-adi-profile.webp" alt={profile.name} width="640" height="876" decoding="async" />
+    <img class="about-portrait" src="/gus-adi-profile.webp" alt={profile.name} width="640" height="876" decoding="async" loading="lazy" />
     <div class="about-details">
       <div class="about-copy">
         {profile.bio.id.map((paragraph, index) => <p><Localized text={{ id: paragraph, en: profile.bio.en[index] }} /></p>)}

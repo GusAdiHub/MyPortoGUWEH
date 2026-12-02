@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 import Footer from '../components/Footer.astro';
 import Localized from '../components/Localized.astro';
 import Navbar from '../components/Navbar.astro';
@@ -31,9 +32,7 @@ const description = 'Portofolio Gus Adi, mahasiswa Informatika dan software deve
     <meta property="og:type" content="website" />
     <meta property="og:title" content={titles.id} />
     <meta property="og:description" content={description} />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <ClientRouter />
     <script is:inline>
       try {
         const theme = localStorage.getItem('portfolio_theme') ?? localStorage.getItem('portfolio_theme_v7');
@@ -51,7 +50,7 @@ const description = 'Portofolio Gus Adi, mahasiswa Informatika dan software deve
     <div class="site-content">
       <div class="page">
         <header class="masthead">
-          <a class="masthead-brand" href={portfolioPaths.hero}><span class="monogram" aria-hidden="true">GA</span>{profile.name}</a>
+          <a class="masthead-brand" href={portfolioPaths.hero} data-astro-prefetch="hover"><span class="monogram" aria-hidden="true">GA</span>{profile.name}</a>
           <Preferences />
         </header>
         <main id="main" class:list={['site-main', activeSection !== 'hero' && 'section-page']} tabindex="-1">
@@ -62,3 +61,24 @@ const description = 'Portofolio Gus Adi, mahasiswa Informatika dan software deve
     </div>
   </body>
 </html>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+  import { portfolioPaths } from '../data/navigation';
+
+  const { hero, ...legacySections } = portfolioPaths;
+
+  function followLegacyLink() {
+    if (location.pathname !== hero) return;
+    const section = location.hash.slice(1);
+    if (Object.hasOwn(legacySections, section)) {
+      void navigate(legacySections[section as keyof typeof legacySections], { history: 'replace' });
+    }
+  }
+
+  document.addEventListener('astro:page-load', followLegacyLink);
+  window.addEventListener('hashchange', followLegacyLink);
+  document.addEventListener('astro:after-swap', () => {
+    document.getElementById('main')?.setAttribute('data-entering', '');
+  });
+</script>

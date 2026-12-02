@@ -96,7 +96,7 @@ Detail proyek dapat menggunakan halaman detail terpisah jika kebutuhan konten da
 
 ### FR-04 Tech Stack
 - Teknologi ditampilkan dalam kategori seperti Languages, Frontend, Backend, Database, dan Tools.
-- Hanya teknologi yang benar-benar pernah digunakan atau sedang dipelajari yang dicantumkan.
+- Cantumkan teknologi yang sudah digunakan pemilik dan tautkan contoh penerapannya jika tersedia.
 - Hindari rating kemampuan yang tidak memiliki dasar.
 
 ### FR-05 Projects
@@ -156,7 +156,7 @@ Konten awal yang perlu dikonfirmasi pemilik:
 - Nama tampilan dan headline.
 - Bio singkat Indonesia dan English.
 - Username GitHub.
-- Email publik dan tautan LinkedIn.
+- Email publik dan tautan media sosial.
 - Daftar teknologi.
 - Data proyek, screenshot, status, repository, dan demo.
 - Pendidikan dan pengalaman organisasi/profesional.

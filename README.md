@@ -7,10 +7,11 @@ Personal developer portfolio built with **Astro 5**, **TypeScript**, **Tailwind 
 ## 1. Tech Stack
 
 - **Framework:** Astro v5 (Static-first)
+- **Navigation:** Astro ClientRouter prepares static pages while the radial menu closes. Internal links also work with JavaScript disabled.
 - **Language:** TypeScript (strict)
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) + CSS Custom Properties
 - **Icons:** `lucide-astro`
-- **Galaxy motion:** Three.js, loaded on demand for visible galaxy headers
+- **Fonts:** Inter and Space Grotesk are served as local Latin WOFF2 subsets with their licenses in `public/fonts/`.
 - **Deployment Target:** Vercel (Static Output)
 
 ---
@@ -32,12 +33,12 @@ Personal developer portfolio built with **Astro 5**, **TypeScript**, **Tailwind 
 All portfolio content and translations are separated from UI components inside `src/data/`:
 
 - **`src/data/profile.ts`**:
-  - `profile`: Name, role, headline, bio, `githubUsername` (`GusAdiHub`), `email` (`gusplet123@gmail.com`), `linkedinUrl`, and `cvUrl`.
+  - `profile`: Name, role, headline, bio, `githubUsername` (`GusAdiHub`), `email` (`gusplet123@gmail.com`), `linkedinUrl`, `instagramUrl`, and `cvUrl`.
   - **Adding CV PDF**: Place your PDF inside `public/` (e.g. `public/cv_gus_adi.pdf`) and set `cvUrl.id` / `cvUrl.en` to `'/cv_gus_adi.pdf'`. The download buttons appear in Hero and Contact for each configured language.
-  - **Adding LinkedIn**: Set `linkedinUrl` to your verified public profile URL.
+  - **Social profiles**: Set `linkedinUrl` and `instagramUrl` to the confirmed public profile URLs for Contact.
   - `projects`: Update `workflow`, `repoUrl`, `demoUrl`, and `image` (place screenshots in `public/projects/`), or add new verified projects.
   - `profile.currentlyExploring`: Update the bilingual learning focus cards on the About page.
-  - `techCategories`: Update technology items and their `core` / `exploring` levels.
+  - `techCategories`: List technologies you have used under the appropriate categories.
   - `experiences`: Add verified education, work, or organization timeline items.
 - **`src/data/i18n.ts`**:
   - Centralized bilingual (`id` and `en`) UI dictionary.

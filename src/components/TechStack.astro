@@ -5,8 +5,6 @@ import SectionMasthead from './SectionMasthead.astro';
 import { portfolioPaths } from '../data/navigation';
 import { projects, techCategories } from '../data/profile';
 import { translations as t } from '../data/i18n';
-
-const exploring = { id: t.id.stack.exploring, en: t.en.stack.exploring };
 ---
 <section id="stack" class="section" aria-labelledby="stack-title" tabindex="-1">
   <SectionMasthead headingId="stack-title" title={{ id: t.id.stack.title, en: t.en.stack.title }} />
@@ -16,16 +14,11 @@ const exploring = { id: t.id.stack.exploring, en: t.en.stack.exploring };
         <div class="stack-cell">
           <h2><Localized text={title} /></h2>
           <ul class="chips">
-            {items.map(({ name, level }) => (
-              <li class:list={[level === 'exploring' && 'chip-exploring']}>
-                {name}{level === 'exploring' && <span class="sr-only"> (<Localized text={exploring} />)</span>}
-              </li>
-            ))}
+            {items.map((name) => <li>{name}</li>)}
           </ul>
         </div>
       ))}
     </div>
-    <p class="stack-legend"><span aria-hidden="true"></span><Localized text={exploring} /></p>
   </div>
   {projects.length > 0 && (
     <section class="content-block" aria-labelledby="applied-title">
@@ -37,7 +30,7 @@ const exploring = { id: t.id.stack.exploring, en: t.en.stack.exploring };
             <h3 id={`tech-project-${slug}`}>{title}</h3>
             <p><Localized text={category} /></p>
             <ul class="chips">{techStack.map((technology) => <li>{technology}</li>)}</ul>
-            <a class="content-link" id={`tech-project-link-${slug}`} aria-labelledby={`tech-project-link-${slug} tech-project-${slug}`} href={`${portfolioPaths.projects}#${slug}`}><Localized text={{ id: t.id.projects.details, en: t.en.projects.details }} /></a>
+            <a class="content-link" id={`tech-project-link-${slug}`} aria-labelledby={`tech-project-link-${slug} tech-project-${slug}`} href={`${portfolioPaths.projects}#${slug}`} data-astro-prefetch="hover"><Localized text={{ id: t.id.projects.details, en: t.en.projects.details }} /></a>
           </article>
         ))}
       </div>

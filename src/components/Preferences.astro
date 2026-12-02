@@ -20,37 +20,53 @@ import { translations as t } from '../data/i18n';
 </div>
 
 <script>
-  const preferences = document.querySelector<HTMLElement>('.preferences');
-  const languageButtons = preferences?.querySelectorAll<HTMLButtonElement>('[data-set-language]');
   const root = document.documentElement;
 
-  function setLanguage(language: 'id' | 'en') {
-    root.lang = language;
-    document.title = (language === 'en' ? root.dataset.titleEn : root.dataset.titleId) ?? document.title;
-    languageButtons?.forEach((button) => {
-      button.setAttribute('aria-pressed', String(button.dataset.setLanguage === language));
+  function updateLanguage(page: Document, language: 'id' | 'en') {
+    const element = page.documentElement;
+    element.lang = language;
+    page.title = (language === 'en' ? element.dataset.titleEn : element.dataset.titleId) ?? page.title;
+  }
+
+  function updateTheme(page: Document, theme: 'light' | 'dark') {
+    page.documentElement.dataset.theme = theme;
+    page.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f4f7fc' : '#0b1018');
+  }
+
+  function initPreferences() {
+    const preferences = document.querySelector<HTMLElement>('.preferences');
+    if (!preferences) return;
+    const languageButtons = preferences.querySelectorAll<HTMLButtonElement>('[data-set-language]');
+
+    const setLanguage = (language: 'id' | 'en') => {
+      updateLanguage(document, language);
+      languageButtons.forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.setLanguage === language));
+      });
+    };
+
+    setLanguage(root.lang === 'en' ? 'en' : 'id');
+    updateTheme(document, root.dataset.theme === 'light' ? 'light' : 'dark');
+
+    languageButtons.forEach((button) => button.addEventListener('click', () => {
+      const language = button.dataset.setLanguage === 'en' ? 'en' : 'id';
+      setLanguage(language);
+      try { localStorage.setItem('lang', language); } catch {}
+    }));
+
+    preferences.querySelector('.theme-toggle')?.addEventListener('click', () => {
+      const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      updateTheme(document, theme);
+      try { localStorage.setItem('portfolio_theme', theme); } catch {}
     });
+
+    preferences.hidden = false;
   }
 
-  function setTheme(theme: 'light' | 'dark') {
-    root.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'light' ? '#f4f7fc' : '#0b1018');
-  }
-
-  setLanguage(root.lang === 'en' ? 'en' : 'id');
-  setTheme(root.dataset.theme === 'light' ? 'light' : 'dark');
-
-  languageButtons?.forEach((button) => button.addEventListener('click', () => {
-    const language = button.dataset.setLanguage === 'en' ? 'en' : 'id';
-    setLanguage(language);
-    try { localStorage.setItem('lang', language); } catch {}
-  }));
-
-  preferences?.querySelector('.theme-toggle')?.addEventListener('click', () => {
-    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    setTheme(theme);
-    try { localStorage.setItem('portfolio_theme', theme); } catch {}
+  document.addEventListener('astro:before-swap', ({ newDocument }) => {
+    updateLanguage(newDocument, root.lang === 'en' ? 'en' : 'id');
+    updateTheme(newDocument, root.dataset.theme === 'light' ? 'light' : 'dark');
   });
-
-  if (preferences) preferences.hidden = false;
+  document.addEventListener('astro:after-swap', initPreferences);
+  initPreferences();
 </script>

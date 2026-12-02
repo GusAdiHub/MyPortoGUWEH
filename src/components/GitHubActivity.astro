@@ -72,8 +72,7 @@ const stats = ['repos', 'followers'] as const;
     level: number;
   }
 
-  const section = document.querySelector<HTMLElement>('[data-github-user]');
-  const user = section?.dataset.githubUser;
+  const initializedSections = new WeakSet<HTMLElement>();
 
   function object(value: unknown): Record<string, unknown> | undefined {
     return value !== null && typeof value === 'object' ? value as Record<string, unknown> : undefined;
@@ -120,7 +119,7 @@ const stats = ['repos', 'followers'] as const;
     if (repos.every((repo) => repo !== undefined)) return repos;
   }
 
-  async function getData<T>(url: string, key: string, parse: (raw: unknown) => T | undefined) {
+  async function getData<T>(user: string, url: string, key: string, parse: (raw: unknown) => T | undefined) {
     const cacheKey = `portfolio_github_v1_${user}_${key}`;
     let stale: T | undefined;
 
@@ -147,8 +146,7 @@ const stats = ['repos', 'followers'] as const;
     }
   }
 
-  async function loadRepositories() {
-    if (!section || !user) return;
+  async function loadRepositories(section: HTMLElement, user: string) {
     const status = section.querySelector<HTMLElement>('[data-repos-status]');
     const loading = section.querySelector<HTMLTemplateElement>('[data-repos-loading]');
     const empty = section.querySelector<HTMLTemplateElement>('[data-repos-empty]');
@@ -159,8 +157,9 @@ const stats = ['repos', 'followers'] as const;
     const fallback = [...status.childNodes];
     status.replaceChildren(loading.content.cloneNode(true));
     const repos = await getData(
-      `https://api.github.com/users/${user}/repos?sort=pushed&per_page=4`, 'repos', parseRepos,
+      user, `https://api.github.com/users/${user}/repos?sort=pushed&per_page=4`, 'repos', parseRepos,
     );
+    if (!section.isConnected) return;
     if (!repos) {
       status.replaceChildren(...fallback);
       return;
@@ -195,9 +194,8 @@ const stats = ['repos', 'followers'] as const;
     status.hidden = true;
   }
 
-  async function loadActivity() {
-    if (!section || !user) return;
-    void loadRepositories();
+  async function loadActivity(section: HTMLElement, user: string) {
+    void loadRepositories(section, user);
     const status = section.querySelector<HTMLElement>('[data-github-status]');
     const loading = section.querySelector<HTMLTemplateElement>('[data-github-loading]');
     const fallback = status && [...status.childNodes];
@@ -205,9 +203,10 @@ const stats = ['repos', 'followers'] as const;
     section.setAttribute('aria-busy', 'true');
 
     const [stats, calendar] = await Promise.all([
-      getData(`https://api.github.com/users/${user}`, 'stats', parseStats),
-      getData(`https://github-contributions-api.jogruber.de/v4/${user}?y=last`, 'calendar', parseCalendar),
+      getData(user, `https://api.github.com/users/${user}`, 'stats', parseStats),
+      getData(user, `https://github-contributions-api.jogruber.de/v4/${user}?y=last`, 'calendar', parseCalendar),
     ]);
+    if (!section.isConnected) return;
 
     if (stats || calendar) {
       if (status) status.hidden = true;
@@ -225,13 +224,16 @@ const stats = ['repos', 'followers'] as const;
       if (total > 0) {
         const label = section.querySelector('[data-calendar-total]');
         if (label) label.textContent = String(total);
-        const grid = section.querySelector('.calendar-grid');
+        const grid = section.querySelector<HTMLElement>('.calendar-grid');
+        const firstWeekday = new Date(days[0].date).getUTCDay();
+        const weeks = Math.ceil((firstWeekday + days.length) / 7);
+        grid?.style.setProperty('--calendar-weeks', String(Math.max(52, weeks)));
         days.forEach((day, index) => {
           const cell = document.createElement('div');
           cell.className = 'calendar-day';
           cell.dataset.level = String(day.level);
           cell.title = `${day.date} · ${day.count}`;
-          if (index === 0) cell.style.gridRowStart = String(new Date(day.date).getUTCDay() + 1);
+          if (index === 0) cell.style.gridRowStart = String(firstWeekday + 1);
           grid?.append(cell);
         });
         section.querySelector('[data-calendar-data]')?.removeAttribute('hidden');
@@ -245,15 +247,26 @@ const stats = ['repos', 'followers'] as const;
     section.removeAttribute('aria-busy');
   }
 
-  if (section && 'IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        observer.disconnect();
-        void loadActivity();
-      }
-    }, { rootMargin: '350px' });
-    observer.observe(section);
-  } else {
-    void loadActivity();
+  function initGitHubActivity() {
+    const section = document.querySelector<HTMLElement>('[data-github-user]');
+    const user = section?.dataset.githubUser;
+    if (!section || !user || initializedSections.has(section)) return;
+    initializedSections.add(section);
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting && section.isConnected) {
+          observer.disconnect();
+          void loadActivity(section, user);
+        }
+      }, { rootMargin: '350px' });
+      observer.observe(section);
+      document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
+    } else {
+      void loadActivity(section, user);
+    }
   }
+
+  document.addEventListener('astro:page-load', initGitHubActivity);
+  initGitHubActivity();
 </script>

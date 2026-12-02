@@ -1,6 +1,5 @@
 ---
 import { CodeXml, Download, Mail, Terminal } from 'lucide-astro';
-import GalaxyMotion from './GalaxyMotion.astro';
 import Localized from './Localized.astro';
 import { portfolioPaths } from '../data/navigation';
 import { githubUrl, githubUsername, profile } from '../data/profile';
@@ -16,19 +15,20 @@ const cvLinks = (['id', 'en'] as const).filter((locale) => profile.cvUrl[locale]
     <p class="hero-role"><Localized text={profile.role} /></p>
     <p class="hero-intro"><Localized text={profile.headline} /></p>
     <div class="actions">
-      <a class="button button-primary" href={portfolioPaths.projects}><CodeXml size={19} aria-hidden="true" /><Localized text={{ id: t.id.hero.projects, en: t.en.hero.projects }} /></a>
+      <a class="button button-primary" href={portfolioPaths.projects} data-astro-prefetch="hover"><CodeXml size={19} aria-hidden="true" /><Localized text={{ id: t.id.hero.projects, en: t.en.hero.projects }} /></a>
       {cvLinks.map((locale) => (
         <a class="button" data-locale={locale} href={profile.cvUrl[locale]} download><Download size={18} aria-hidden="true" />{t[locale].hero.cv}</a>
       ))}
-      <a class="button" href={portfolioPaths.contact}><Mail size={17} aria-hidden="true" /><Localized text={{ id: t.id.hero.contact, en: t.en.hero.contact }} /></a>
+      <a class="button" href={portfolioPaths.contact} data-astro-prefetch="hover"><Mail size={17} aria-hidden="true" /><Localized text={{ id: t.id.hero.contact, en: t.en.hero.contact }} /></a>
     </div>
   </div>
   <div class="hero-art" aria-hidden="true">
-    <div class="hero-nebula"></div>
+    <div class="hero-nebula">
+      <img class="galaxy-backdrop" src="/galaxy-hero.webp" alt="" width="1440" height="960" decoding="async" fetchpriority="low" />
+    </div>
     <div class="hero-stars"></div>
     <div class="hero-orbit hero-orbit-outer"><span></span></div>
     <div class="hero-orbit hero-orbit-inner"><span></span></div>
-    <GalaxyMotion variant="hero" />
   </div>
   <div class="terminal">
     <div class="terminal-top"><Terminal size={16} aria-hidden="true" /> <span>profile.ts</span><span class="terminal-dots" aria-hidden="true">···</span></div>

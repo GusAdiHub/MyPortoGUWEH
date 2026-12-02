@@ -41,7 +41,7 @@ const ActiveIcon = sections.find(({ id }) => id === activeSection)?.icon ?? Hous
     <ul class="radial-links" id="radial-links">
       {sections.map(({ id, icon: Icon, mobileAngle }, index) => (
         <li style={`--desktop-angle: ${Math.asin(.82 * (index - midpoint) / midpoint)}rad; --mobile-angle: ${mobileAngle}deg; --index: ${index};`}>
-          <a href={portfolioPaths[id]} aria-current={id === activeSection ? 'page' : undefined}>
+          <a href={portfolioPaths[id]} aria-current={id === activeSection ? 'page' : undefined} data-astro-prefetch="false">
             <span class="radial-node"><Icon size={17} aria-hidden="true" /></span>
             <span class="radial-name"><Localized text={{ id: t.id.nav[id], en: t.en.nav[id] }} /></span>
           </a>
@@ -52,56 +52,100 @@ const ActiveIcon = sections.find(({ id }) => id === activeSection)?.icon ?? Hous
 </div>
 
 <script>
-  const sidebar = document.querySelector<HTMLElement>('[data-sidebar]');
-  const button = sidebar?.querySelector<HTMLButtonElement>('.radial-toggle');
-  const list = sidebar?.querySelector<HTMLElement>('#radial-links');
-  const links = [...(list?.querySelectorAll<HTMLAnchorElement>('a') ?? [])];
+  import { prefetchedPage, prefetchMenu, usePrefetchedPage } from '../scripts/navigation-prefetch';
 
-  if (sidebar && button && list) {
+  let listeners: AbortController | undefined;
+
+  function initMenu() {
+    listeners?.abort();
+    const sidebar = document.querySelector<HTMLElement>('[data-sidebar]');
+    const button = sidebar?.querySelector<HTMLButtonElement>('.radial-toggle');
+    const list = sidebar?.querySelector<HTMLElement>('#radial-links');
+    if (!sidebar || !button || !list) return;
+
+    listeners = new AbortController();
+    const { signal } = listeners;
+    const links = list.querySelectorAll<HTMLAnchorElement>('a');
+
     const openLabel = button.querySelector<HTMLElement>('[data-open-label]');
     const closeLabel = button.querySelector<HTMLElement>('[data-close-label]');
 
-    function setMenu(open: boolean) {
-      if (!sidebar || !button || !list) return;
+    const setMenu = (open: boolean) => {
       sidebar.dataset.open = String(open);
       button.setAttribute('aria-expanded', String(open));
       list.inert = !open;
       if (openLabel) openLabel.hidden = open;
       if (closeLabel) closeLabel.hidden = !open;
       if (open) button.focus({ preventScroll: true });
-    }
+    };
 
-    function closeMenu() {
+    const closeMenu = () => {
       setMenu(false);
-      button?.focus({ preventScroll: true });
-    }
+      button.focus({ preventScroll: true });
+    };
 
     setMenu(false);
     button.hidden = false;
 
     button.addEventListener('click', () => {
-      if (sidebar.dataset.open === 'true') closeMenu();
-      else setMenu(true);
-    });
+      if (sidebar.dataset.open === 'true') {
+        closeMenu();
+        return;
+      }
+      setMenu(true);
+      prefetchMenu(links);
+    }, { signal });
     document.addEventListener('click', (event) => {
       if (sidebar.dataset.open !== 'true' || !(event.target instanceof Node) || sidebar.contains(event.target)) return;
       if (list.contains(document.activeElement)) closeMenu();
       else setMenu(false);
-    });
+    }, { signal });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && sidebar.dataset.open === 'true' && !event.defaultPrevented) {
         event.preventDefault();
         closeMenu();
       }
-    });
+    }, { signal });
     links.forEach((link) => link.addEventListener('click', (event) => {
-      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       if (link.getAttribute('aria-current') === 'page') {
         event.preventDefault();
         closeMenu();
-      } else {
-        setMenu(false);
       }
-    }));
+    }, { signal }));
+
+    document.addEventListener('astro:before-preparation', (event) => {
+      const page = event.formData ? undefined : prefetchedPage(event.to);
+      const isOpen = sidebar.dataset.open === 'true';
+      if (isOpen) closeMenu();
+
+      const animations = isOpen ? list.getAnimations?.() ?? [] : [];
+      if (!page && !animations.length) return;
+      const load = event.loader;
+      const prepare = async () => {
+        if (!page || !await usePrefetchedPage(event, page)) await load();
+      };
+      if (!animations.length) {
+        event.loader = prepare;
+        return;
+      }
+
+      // Prepare the next page while the menu retracts.
+      event.loader = async () => {
+        let timer: number | undefined;
+        const limit = new Promise<void>((resolve) => {
+          timer = window.setTimeout(resolve, 125);
+        });
+        try {
+          const close = Promise.allSettled(animations.map((animation) => animation.finished));
+          await Promise.all([prepare(), Promise.race([close, limit])]);
+        } finally {
+          window.clearTimeout(timer);
+        }
+      };
+    }, { signal });
   }
+
+  document.addEventListener('astro:after-swap', initMenu);
+  initMenu();
 </script>

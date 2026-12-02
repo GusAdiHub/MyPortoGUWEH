@@ -46,6 +46,7 @@ export const profile: Profile = {
   githubUsername: 'GusAdiHub',
   email: 'gusplet123@gmail.com',
   linkedinUrl: null, // belum dikonfirmasi
+  instagramUrl: 'https://www.instagram.com/gusadiwyd/',
   cvUrl: {
     id: null, // belum tersedia
     en: null,
@@ -157,58 +158,32 @@ export const techCategories: TechCategory[] = [
   {
     key: 'languages',
     title: { id: 'Bahasa pemrograman', en: 'Languages' },
-    items: [
-      { name: 'TypeScript', level: 'core' },
-      { name: 'JavaScript', level: 'core' },
-      { name: 'Python', level: 'core' },
-      { name: 'SQL', level: 'exploring' },
-      { name: 'PHP', level: 'exploring' },
-    ],
+    items: ['TypeScript', 'JavaScript', 'Python'],
   },
   {
     key: 'frontend',
     title: { id: 'Frontend', en: 'Frontend' },
-    items: [
-      { name: 'Astro', level: 'core' },
-      { name: 'Next.js', level: 'core' },
-      { name: 'HTML5 & CSS3', level: 'core' },
-      { name: 'Tailwind CSS', level: 'core' },
-    ],
+    items: ['Astro', 'Next.js', 'HTML5 & CSS3', 'Tailwind CSS'],
   },
   {
     key: 'backend',
     title: { id: 'Backend & pemrosesan data', en: 'Backend & Processing' },
-    items: [
-      { name: 'Node.js', level: 'core' },
-      { name: 'FastAPI (Python)', level: 'core' },
-      { name: 'REST API', level: 'exploring' },
-      { name: 'Text Mining / NLP', level: 'exploring' },
-    ],
+    items: ['Node.js', 'FastAPI (Python)'],
   },
   {
     key: 'database',
-    title: { id: 'Basis data', en: 'Database' },
-    items: [
-      { name: 'Relational DB (SQL)', level: 'exploring' },
-      { name: 'Local Storage / JSON', level: 'core' },
-    ],
+    title: { id: 'Penyimpanan data', en: 'Data storage' },
+    items: ['Local Storage / JSON'],
   },
   {
     key: 'tools',
     title: { id: 'Alat pengembangan', en: 'Tools & Environment' },
-    items: [
-      { name: 'Git & GitHub', level: 'core' },
-      { name: 'VS Code', level: 'core' },
-      { name: 'Vercel', level: 'core' },
-      { name: 'Linux / CLI', level: 'exploring' },
-    ],
+    items: ['Git & GitHub', 'VS Code', 'Vercel'],
   },
   {
     key: 'infrastructure',
     title: { id: 'Infrastruktur & Self-hosting', en: 'Infrastructure & Self-hosting' },
-    items: [
-      { name: 'Proxmox VE', level: 'core' },
-    ],
+    items: ['Proxmox VE'],
   },
 ];
 

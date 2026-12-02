@@ -9,7 +9,7 @@ export const translations = {
     home: {
       explore: 'Jelajahi Portofolio',
       projects: 'Baca studi kasus pengembangan aplikasi.',
-      stack: 'Lihat teknologi yang dipakai dan sedang dipelajari.',
+      stack: 'Lihat teknologi yang saya gunakan dan contoh penerapannya.',
       github: 'Lihat repositori publik dan aktivitas kontribusi.',
     },
     projects: {
@@ -26,7 +26,7 @@ export const translations = {
       status: { completed: 'Selesai', 'in-progress': 'Dalam pengembangan', archived: 'Diarsipkan' },
     },
     about: { title: 'Tentang Saya', education: 'Pendidikan', experience: 'Pengalaman', organization: 'Organisasi', current: 'Saat ini', focus: 'Fokus Belajar' },
-    stack: { title: 'Keahlian & Teknologi', exploring: 'Sedang dipelajari', applied: 'Teknologi di Proyek' },
+    stack: { title: 'Keahlian & Teknologi', applied: 'Teknologi di Proyek' },
     github: {
       title: 'Aktivitas GitHub',
       repos: 'Repositori publik',
@@ -66,7 +66,7 @@ export const translations = {
     home: {
       explore: 'Explore the Portfolio',
       projects: 'Read application development case studies.',
-      stack: 'See the tools I use and the topics I’m learning.',
+      stack: 'See the technologies I use and how I apply them.',
       github: 'Browse public repositories and contribution activity.',
     },
     projects: {
@@ -83,7 +83,7 @@ export const translations = {
       status: { completed: 'Completed', 'in-progress': 'In development', archived: 'Archived' },
     },
     about: { title: 'About Me', education: 'Education', experience: 'Experience', organization: 'Organizations', current: 'Present', focus: 'Learning Focus' },
-    stack: { title: 'Skills & Technology', exploring: 'Currently learning', applied: 'Technology in Projects' },
+    stack: { title: 'Skills & Technology', applied: 'Technology in Projects' },
     github: {
       title: 'GitHub Activity',
       repos: 'Public repositories',
