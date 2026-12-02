@@ -7,17 +7,19 @@ export const profile: Profile = {
     en: 'Informatics Student & Software Developer',
   },
   headline: {
-    id: 'Saya membangun aplikasi web dan backend, dengan minat pada pemrosesan teks dan integrasi sistem.',
-    en: 'I build web applications and backends, with an interest in text processing and system integration.',
+    id: 'Saya belajar pengembangan web melalui proyek dan sering menggunakan AI untuk membantu menulis kode.',
+    en: 'I’m learning web development through projects and often use AI to help write code.',
   },
   bio: {
     id: [
-      'Mahasiswa Informatika dengan ketertarikan mendalam pada rekayasa perangkat lunak, arsitektur backend, dan integrasi sistem.',
-      'Fokus pada penulisan kode yang bersih, performan, serta pemecahan masalah teknis melalui perangkat lunak yang pragmatis.',
+      'Saya mahasiswa Informatika di INSTIKI dan sedang magang sebagai Web Developer. Lewat proyek, saya belajar bagaimana aplikasi web menerima, mengolah, dan menampilkan data.',
+      'Salah satu proyek yang saya kerjakan adalah SentiTik LLM, aplikasi pendukung riset sentimen komentar TikTok. Di situ saya belajar menyiapkan komentar untuk dianalisis dan membandingkan hasil dari AI dengan penilaian manual.',
+      'Saat mengerjakan fitur, saya sering menggunakan vibe coding. Saya menjelaskan apa yang ingin dibuat, lalu memakai draf kode dari AI sebagai titik awal.',
     ],
     en: [
-      'Informatics student with a strong interest in software engineering, backend architecture, and system integration.',
-      'Focused on writing clean, performant code and solving technical problems through pragmatic software design.',
+      'I study Informatics at INSTIKI and am currently a web development intern. Building projects helps me learn how web applications receive, process, and display data.',
+      'One project I’ve worked on is SentiTik LLM, a tool for researching sentiment in TikTok comments. It’s helped me learn how to prepare comments for analysis and compare AI results with manual annotations.',
+      'I often use vibe coding when working on features. I describe what I want to build and use the AI-generated draft as a starting point.',
     ],
   },
   currentlyExploring: [
